@@ -90,7 +90,7 @@ export const REACTIVE = {
 };
 
 /**
- * Parallax Vault v3 (keeperless managed LP, proportional deposits) on the Base demo pool. Its brain runs on Lasna.
+ * Insomniac Vault v3 (keeperless managed LP, proportional deposits) on the Base demo pool. Its brain runs on Lasna.
  * v1 (retired, quiet-pool bug) is listed for the real-user count only. Sources: deployments/addresses.md.
  */
 export const VAULT = {

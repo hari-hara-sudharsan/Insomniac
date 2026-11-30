@@ -29,7 +29,7 @@ export default function App() {
           <TitleRow
             chainSwitch={false}
             title="Guards"
-            sub="Set your line once. Parallax sells the moment the price crosses it, in about a second, with no bot and no server."
+            sub="Set your line once. Insomniac sells the moment the price crosses it, in about a second, with no bot and no server."
           />
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="grid min-w-0 grid-cols-1 content-start gap-8 lg:col-span-5">
@@ -65,7 +65,7 @@ export default function App() {
           <TitleRow
             chainSwitch={false}
             title="Proof"
-            sub="Every loop Parallax has run on testnet, with its three transactions and block-exact latency, stored in the app so it outlives Lasna’s block pruning."
+            sub="Every loop Insomniac has run on testnet, with its three transactions and block-exact latency, stored in the app so it outlives Lasna’s block pruning."
           />
           <ProofView />
           <div className="mt-8">
@@ -75,7 +75,7 @@ export default function App() {
       )}
 
       <footer className="mt-12 flex flex-col gap-2 text-[12px] text-faint sm:flex-row sm:items-center sm:justify-between">
-        <span>Parallax · Reactive Omni Buildathon, Track 1 “Every Second Counts” · testnet tokens only</span>
+        <span>Insomniac · Reactive Omni Buildathon, Track 1 “Every Second Counts” · testnet tokens only</span>
         <a className="hover:text-muted" href="https://github.com/hari-hara-sudharsan/Parallax" target="_blank" rel="noreferrer">
           Source and docs on GitHub
         </a>

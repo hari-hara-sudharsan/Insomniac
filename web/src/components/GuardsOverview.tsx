@@ -18,7 +18,7 @@ const KEEPER_P50_BLOCKS = 10;
 
 const sec = (d: number) => (n: number) => `${n.toFixed(d)} s`;
 
-/** The answer strip: one card split by 1px dividers. The lead figure answers "how fast does Parallax act?" */
+/** The answer strip: one card split by 1px dividers. The lead figure answers "how fast does Insomniac act?" */
 export function AnswerStrip() {
   const { chain } = useChain();
   const { price, tick } = usePool(chain);
@@ -50,7 +50,7 @@ export function AnswerStrip() {
     />,
     <Stat
       key="users"
-      label="Wallets using Parallax"
+      label="Wallets using Insomniac"
       value={<AnimatedNumber value={users?.wallets} format={(n) => Math.round(n).toLocaleString("en-US")} />}
       sub={users ? `${users.ruleOwners} with rules · ${users.depositors} in the vault · deployer excluded` : "counting on-chain…"}
     />,
@@ -74,7 +74,7 @@ export function AnswerStrip() {
 }
 
 /**
- * Parallax's own element: the latest loop drawn on one axis of origin-chain blocks, and played back.
+ * Insomniac's own element: the latest loop drawn on one axis of origin-chain blocks, and played back.
  * ① the swap that crossed the line (block 0) → ② Reactive's tx on Lasna (by its timestamp) → ③ the callback that
  * executed. The track draws itself and each station arrives at its moment; a new execution replays it.
  */

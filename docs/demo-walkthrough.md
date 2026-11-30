@@ -21,7 +21,7 @@ The demo sends 3–4 small transactions on Base Sepolia and 2 on Unichain Sepoli
    - **If the faucet asks for a GitHub or Coinbase login:** that's normal; sign in with your own account. If it refuses, try https://faucet.quicknode.com/unichain/sepolia for Unichain.
 5. **Enough:** at least **0.005 ETH on each chain**. One demo uses well under 0.001.
 
-## Part B. Fund Parallax so it stays awake (before Dec 4)
+## Part B. Fund Insomniac so it stays awake (before Dec 4)
 
 Reactive Network charges lREACT for every reaction. About 55 loops are paid for today. Topping up keeps it running
 through judging.
@@ -87,11 +87,11 @@ Speak slowly. Pause one second between scenes; you can trim pauses later. The wo
 
 ### Scene 2 · The idea (0:15–0:30)
 - **Do:** scroll down slowly past **How it works**. Keep going to the tiles under "Everything it guards". On the **Base | Unichain** tile, click **Unichain**, then **Base**.
-- **Say:** "Parallax removes the bot. One reactive contract on Reactive Omni watches every Uniswap v4 swap on Base and Unichain and acts in about a second and a half. Omni's one-second blocks with instant finality make that possible."
+- **Say:** "Insomniac removes the bot. One reactive contract on Reactive Omni watches every Uniswap v4 swap on Base and Unichain and acts in about a second and a half. Omni's one-second blocks with instant finality make that possible."
 
 ### Scene 3 · It's live (0:30–0:40)
 - **Do:** scroll back up and click **Open the app**. Move the mouse over the **Is it awake?** panel.
-- **Say:** "This panel shows Parallax is live and funded. A reactive contract that runs out of funds stops, so we show the runway openly."
+- **Say:** "This panel shows Insomniac is live and funded. A reactive contract that runs out of funds stops, so we show the runway openly."
 
 ### Scene 4 · Run a real loop (0:40–1:20), the most important scene
 1. **Do:** in **Run a loop yourself**, click **1 · Arm a stop**, then **Confirm** in MetaMask.
@@ -127,7 +127,7 @@ Speak slowly. Pause one second between scenes; you can trim pauses later. The wo
 
 ### Scene 10 · Close (2:45–2:55)
 - **Do:** switch back to Tab 1 (landing page) and scroll to the top.
-- **Say:** "Parallax: stops, LP guards and a panic button that never sleep. Next: Aave liquidation shields and more pools."
+- **Say:** "Insomniac: stops, LP guards and a panic button that never sleep. Next: Aave liquidation shields and more pools."
 
 Stop the recorder (**Windows + Alt + R**).
 

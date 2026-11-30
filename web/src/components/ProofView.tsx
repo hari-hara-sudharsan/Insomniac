@@ -130,7 +130,7 @@ export function ProofView() {
  * what-a-second-buys.md, the worst 30 minutes of the 10 Oct 2025 ETH crash on Binance 1 s candles, p95 over every second.
  */
 const SPEEDS = [
-  { label: "Parallax on Omni", note: "measured median, Base", s: 0, p95Bps: 25.4, strong: true },
+  { label: "Insomniac on Omni", note: "measured median, Base", s: 0, p95Bps: 25.4, strong: true },
   { label: "Keeper bot", note: "measured median, same pool, 250 ms polling", s: 2.0, p95Bps: 33.5 },
   { label: "Legacy Reactive", note: "derived average (7 s blocks)", s: 4.4, p95Bps: 58.0 },
   { label: "Legacy Reactive", note: "derived worst case", s: 7.4, p95Bps: 77.2 },
@@ -160,7 +160,7 @@ function SpeedAndMoney({ baseP50 }: { baseP50: number }) {
       </div>
       <p className="mt-5 text-[12px] leading-5 text-faint">
         Loss = how far ETH fell while a stop waited to fill, at the 95th percentile of every second in the crash’s worst 30 minutes (Binance
-        1-second candles, checksum-verified). Parallax and the keeper bot are measured; the legacy rows are derived from our loop with Lasna’s
+        1-second candles, checksum-verified). Insomniac and the keeper bot are measured; the legacy rows are derived from our loop with Lasna’s
         ~1 s block swapped for ~7 s, not run. Source: results/what-a-second-buys.md.
       </p>
     </Panel>

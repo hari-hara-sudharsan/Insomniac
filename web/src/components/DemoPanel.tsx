@@ -101,7 +101,7 @@ export function DemoPanel() {
             {address ? `${weth !== undefined ? fmtToken(weth, 2) : "…"} mWETH · ${usdc !== undefined ? fmtToken(usdc, 0) : "…"} mUSDC` : "connect a wallet"}
           </span>
         </div>
-        <p className="mt-1 text-[13px] text-muted">Move the market with an ordinary Uniswap swap and watch Parallax react.</p>
+        <p className="mt-1 text-[13px] text-muted">Move the market with an ordinary Uniswap swap and watch Insomniac react.</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           <Button
             variant="ghost"
@@ -142,7 +142,7 @@ export function DemoPanel() {
         </div>
         {last?.state.status === "done" && (
           <p className="m-fade mt-3 text-[13px] text-muted">
-            Swap sent <TxLink href={chain.explorerTx(last.state.hash)} hash={last.state.hash} />. Parallax answers in about a second.
+            Swap sent <TxLink href={chain.explorerTx(last.state.hash)} hash={last.state.hash} />. Insomniac answers in about a second.
           </p>
         )}
         {err?.state.status === "error" && <p className="m-fade mt-3 text-[13px] text-danger">{err.state.message}</p>}

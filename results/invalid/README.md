@@ -1,6 +1,6 @@
 # Invalid benchmark runs (kept for transparency)
 
-## `unichain-2026-11-15-06-46.json`: harness bug, not a Parallax failure
+## `unichain-2026-11-15-06-46.json`: harness bug, not a Insomniac failure
 
 The first Unichain Sepolia run reported 0/15 filled. The cause was the **benchmark script**, not the contracts:
 

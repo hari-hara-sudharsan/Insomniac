@@ -1,4 +1,4 @@
-# Parallax
+# Insomniac
 
 [![Contracts](https://github.com/hari-hara-sudharsan/Parallax/actions/workflows/test.yml/badge.svg)](https://github.com/hari-hara-sudharsan/Parallax/actions/workflows/test.yml)
 
@@ -10,13 +10,16 @@ acts on the official Uniswap v4 contracts. One **Panic Exit** transaction closes
 No bot, no server, no hot key, and nothing you run has to stay online.
 
 > Reactive Omni Buildathon · Track 1 **Every Second Counts** · built Nov 2026 · MIT
+>
+> **Formerly "Parallax".** Renamed on 30 Nov 2026 because another Track 1 entry uses that name. The deployed, Sourcify-verified
+> contracts keep their original names (`ParallaxReactive`, `ParallaxExecutor`, `ParallaxVault`, …), as do the repo URL and the app URL.
 
 | | |
 |---|---|
 | 🎬 **Demo video** | **[Watch the live loop on YouTube](https://youtu.be/BcsHh7sqcsM)**: arm a stop, crash the price, Reactive fires and the executor sells on-chain, then Panic Exit on both chains |
 | ⚡ **Speed** | **Median 7 Base blocks ≈ 1.4 s** from the price-crossing swap to the executed sell (p90 2.0 s, fastest 0.8 s) over **174 live rounds** on two chains, every tx hash published |
 | 💰 **Why seconds matter** | Replaying the 10 Oct 2025 crash, a 1.4 s fill keeps **$325 per $100k** at the worst 5% of seconds vs the same loop on legacy Reactive ([method](results/what-a-second-buys.md)) |
-| 🤖 **vs a keeper bot** | Same pool, same crossing swap: a 250 ms-polling bot with a warm RPC needs **10 blocks ≈ 2.0 s**. Parallax is **~30% faster** and needs no infrastructure |
+| 🤖 **vs a keeper bot** | Same pool, same crossing swap: a 250 ms-polling bot with a warm RPC needs **10 blocks ≈ 2.0 s**. Insomniac is **~30% faster** and needs no infrastructure |
 | 🚨 **Panic Exit** | One transaction on either chain closes every rule you have, there, and Reactive closes the rest on the other chain |
 | 🌀 **LP that heals itself** | A range guard re-opens your position around the new price instead of leaving it out of range; the `pxLP` vault steps out of crashes and back in |
 | 🦄 **Real DeFi** | The official Uniswap v4 `PoolManager` and `PositionManager` on **both** chains, not a mock pool |
@@ -77,7 +80,7 @@ cast send $T "crash(uint256)" $ID --rpc-url $RPC --private-key $YOUR_TESTNET_KEY
 Or `CHAIN=base ./tw.sh tryout`, which does the same and prints the origin, reactive and callback hashes with the latency.
 
 Every claim in this README is mapped to its proof (transaction, test or command) in [`docs/CLAIMS.md`](docs/CLAIMS.md).
-What Parallax refuses to do, shown as real transactions: [`results/REFUSALS.md`](results/REFUSALS.md).
+What Insomniac refuses to do, shown as real transactions: [`results/REFUSALS.md`](results/REFUSALS.md).
 
 ---
 
@@ -96,7 +99,7 @@ All four are **races against time**, and today the only way to win them is to ru
 
 ## 2. Why this needs Reactive Omni
 
-On legacy Reactive, a **single block took ~7 s**. That is longer than Parallax's *entire* loop on Omni, and reorg risk
+On legacy Reactive, a **single block took ~7 s**. That is longer than Insomniac's *entire* loop on Omni, and reorg risk
 came on top of it. A reactive stop-loss was too slow to beat a bot.
 
 **Omni runs on CometBFT with ~1 s blocks and instant finality.** In one second, a swap on Base is seen, decided on and
@@ -113,9 +116,9 @@ to keep online: no machine, no RPC subscription and no hot key holding funds.
 **What a second is worth.** We replayed the worst 30 minutes of the 10 October 2025 crash (ETH −13.9%, Binance
 1-second candles, checksum-verified) and asked how far the price fell while a triggered stop waited to fill:
 
-| Fill latency | Loss at the p95 second | vs Parallax, per $100k |
+| Fill latency | Loss at the p95 second | vs Insomniac, per $100k |
 |---|---|---|
-| **1.4 s: Parallax (measured)** | **25.4 bps** | — |
+| **1.4 s: Insomniac (measured)** | **25.4 bps** | — |
 | 2.0 s: keeper bot (measured) | 33.5 bps | $81 more |
 | 4.4 s: legacy Reactive (derived) | 58.0 bps | $325 more |
 | 7.4 s: legacy Reactive, worst case (derived) | 77.2 bps | $517 more |
@@ -139,7 +142,7 @@ run on legacy Reactive.
 
 Every rule reduces to one test, `tick <= lowerTick || tick >= upperTick`, so one engine covers all five.
 
-### Parallax Vault: a keeperless managed LP
+### Insomniac Vault: a keeperless managed LP
 
 Deposit both pool tokens once and receive `pxLP` shares. A second reactive contract (the vault's "brain" on Lasna)
 watches every swap and keeps a short price history, tracked by timestamp:
@@ -219,19 +222,19 @@ bounds, since they come from polling public RPCs. Every round, with explorer lin
 **[`results/SUMMARY.md`](results/SUMMARY.md)**. A first Unichain run broken by a benchmark-script bug is kept, with the
 explanation, in [`results/invalid/`](results/invalid/README.md). We don't hide failures.
 
-### Head to head: Parallax vs a keeper bot
+### Head to head: Insomniac vs a keeper bot
 
 `bench/keeper.mjs` is a *good* bot: it polls every 250 ms over a warm RPC connection and holds a funded hot key. It ran
 the same stop on the same pool, triggered by the same crossing swap:
 
 | Base Sepolia | Rounds | Filled | Blocks p50 / p90 / min | Seconds p50 |
 |---|---|---|---|---|
-| **Parallax (on-chain, no bot)** | 132 | 126/132 | **7 / 10 / 4** | **1.4 s** |
+| **Insomniac (on-chain, no bot)** | 132 | 126/132 | **7 / 10 / 4** | **1.4 s** |
 | Keeper bot (off-chain) | 70 | 70/70 | 10 / 11 / 8 | 2.0 s |
 
 The bot was run twice, six days apart (20 and 50 rounds), and landed on the same p50 / p90 / min both times.
 
-Parallax was faster **and** removed the server, the hot key and the uptime risk. The benchmark doesn't model the bot's
+Insomniac was faster **and** removed the server, the hot key and the uptime risk. The benchmark doesn't model the bot's
 real-world failures (downtime, gas spikes, skipped orders), so the real gap is larger.
 
 ### One complete loop (a median round, Base Sepolia)
@@ -304,7 +307,7 @@ Full addresses, deploy transactions and every third-party address with its sourc
 Full copy-paste guide: **[`docs/setup.md`](docs/setup.md)**. In short:
 
 ```bash
-git clone --recursive https://github.com/hari-hara-sudharsan/Parallax && cd Parallax
+git clone --recursive https://github.com/hari-hara-sudharsan/Parallax && cd Insomniac
 ./tw.sh test                       # 93 Foundry tests (unit + fork tests against real Uniswap v4)
 ./tw.sh rehearse                   # free local rehearsal on a fork, no wallet needed
 cp .env.example .env               # add a testnet-only PRIVATE_KEY

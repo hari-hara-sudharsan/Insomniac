@@ -11,7 +11,7 @@ const type = Special_Elite({ variable: "--font-type", subsets: ["latin"], weight
 const hand = Caveat({ variable: "--font-hand", subsets: ["latin"], weight: ["500", "700"] });
 
 export const metadata: Metadata = {
-  title: "Parallax: stops that never sleep",
+  title: "Insomniac: stops that never sleep",
   description: "Keeperless, ~1-second stop-loss and LP range protection for Uniswap v4, powered by Reactive Omni.",
 };
 

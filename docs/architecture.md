@@ -1,4 +1,4 @@
-# Parallax architecture
+# Insomniac architecture
 
 ## Components
 
@@ -54,7 +54,7 @@ frontend converts prices to ticks (when USDC sorts as currency0, a falling WETH 
 - **Authentication** follows the Reactive docs: `msg.sender` must be the chain's Callback Proxy *and* the injected
   first argument must be our `ParallaxReactive`.
 - **Why no pure cross-chain trigger** ("Base price → trade on Unichain"): the Unichain executor cannot read a Base
-  pool, so it would have to trust the callback's price blindly. Parallax keeps the re-validation guarantee instead: one
+  pool, so it would have to trust the callback's price blindly. Insomniac keeps the re-validation guarantee instead: one
   reactive contract serves every chain, and each callback returns to the chain whose pool moved.
 
 ## Failure handling

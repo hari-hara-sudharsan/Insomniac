@@ -15,7 +15,7 @@ const systemAbi = [
 ] as const;
 
 /**
- * Is Parallax awake? A reactive contract that owes Reactive Network anything is not called at all, so this panel
+ * Is Insomniac awake? A reactive contract that owes Reactive Network anything is not called at all, so this panel
  * shows the funding that keeps the loop alive: lREACT on Lasna (pays for every reaction) and ETH in each executor
  * (pays for every callback).
  */

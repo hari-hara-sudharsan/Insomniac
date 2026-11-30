@@ -1,6 +1,7 @@
-# Project brief for Claude Code — "Parallax" (Reactive Omni Buildathon, Track 1)
+# Project brief for Claude Code — "Insomniac" (Reactive Omni Buildathon, Track 1)
 
 > Renamed from the working name "Tripwire" on 2026-11-15: a competing entry in the same track uses that name.
+> Renamed again from "Parallax" to "Insomniac" on 2026-11-30: another Track 1 entry is called Parallax. Contract names (`Parallax*`), the repo URL and the Vercel URL keep the old name on purpose (deployed + verified).
 
 > ## ⚠️ Phase 0 corrections (verified 2026-11-14, these override the brief below)
 > Full details and sources: `docs/research.md`. Addresses: `deployments/addresses.md`.
@@ -64,7 +65,7 @@ Omni context: reactive contracts watch events on other chains and act automatica
 
 ---
 
-## 2. What we're building: Parallax
+## 2. What we're building: Insomniac
 
 **One line (tagline: "a guard that watches your position from a parallel chain"):** keeperless, ~1-second protection for Uniswap v4 traders and LPs. The user sets rules once, and Reactive executes them the moment the price crosses, with no bot or server.
 

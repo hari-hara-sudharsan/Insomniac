@@ -7,7 +7,7 @@ import { chainClients } from "@/lib/clients";
 import { CHAIN_LIST, DEPLOYER, VAULT, CHAINS, type ChainKey } from "@/lib/deployment";
 
 /**
- * How many distinct wallets have actually used Parallax: rule owners on every live executor plus vault
+ * How many distinct wallets have actually used Insomniac: rule owners on every live executor plus vault
  * depositors, excluding the deployer (which runs the scripted demo). Counted from on-chain logs via the
  * Blockscout API, so anyone can recompute it.
  */

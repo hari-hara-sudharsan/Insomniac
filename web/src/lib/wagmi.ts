@@ -1,7 +1,7 @@
 import { createConfig, http, injected } from "wagmi";
 import { baseSepolia, unichainSepolia } from "./chains";
 
-/** Wallet + RPC config: Parallax runs on Base Sepolia and Unichain Sepolia (one reactive contract on Lasna). */
+/** Wallet + RPC config: Insomniac runs on Base Sepolia and Unichain Sepolia (one reactive contract on Lasna). */
 export const wagmiConfig = createConfig({
   chains: [baseSepolia, unichainSepolia],
   connectors: [injected()],

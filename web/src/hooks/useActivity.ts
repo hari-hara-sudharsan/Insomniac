@@ -8,7 +8,7 @@ import { CHAIN_LIST, REACTIVE, type ChainDeployment, type ChainKey } from "@/lib
 import { PROOFS, storedExecution } from "@/lib/proofs";
 
 /**
- * One Parallax execution, followed across chains:
+ * One Insomniac execution, followed across chains:
  *   ① origin Swap (Base or Unichain, T0) → ② reactive tx (Lasna) → ③ callback on the same chain (T1)
  *
  * No indexer needed: each executor stores an on-chain Execution record
@@ -291,7 +291,7 @@ function storedStats(): Record<ChainKey, ChainStats> {
   ) as Record<ChainKey, ChainStats>;
 }
 
-/** Polls every 2.5 s, about the time Parallax takes end to end, so rows animate through their states. */
+/** Polls every 2.5 s, about the time Insomniac takes end to end, so rows animate through their states. */
 export function useActivity() {
   return useQuery({
     queryKey: ["activity", REACTIVE.address],

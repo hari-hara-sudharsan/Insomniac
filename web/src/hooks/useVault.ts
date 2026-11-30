@@ -8,7 +8,7 @@ import { CHAINS, VAULT } from "@/lib/deployment";
 import { storedVaultAction } from "@/lib/proofs";
 
 /**
- * Parallax Vault, read straight from chain (no indexer):
+ * Insomniac Vault, read straight from chain (no indexer):
  *   • live state: one multicall on Base (mode, range, value, counters, your shares) + the pool tick
  *   • history:    the vault's own events on Base (Blockscout log API, no block-range limit)
  *   • the loop:   each action the brain requested on Lasna (VaultActionRequested carries the origin

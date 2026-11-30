@@ -62,8 +62,8 @@ export function Shell({ view, onView, children }: { view: View; onView: (v: View
   return (
     <div className="min-h-screen">
       {/* Desktop rail */}
-      <nav aria-label="Parallax" className="fixed inset-y-0 left-0 z-30 hidden w-[55px] flex-col items-center border-r border-line bg-bg py-4 md:flex">
-        <Link href="/" aria-label="Parallax home" className="m-lift mb-6">
+      <nav aria-label="Insomniac" className="fixed inset-y-0 left-0 z-30 hidden w-[55px] flex-col items-center border-r border-line bg-bg py-4 md:flex">
+        <Link href="/" aria-label="Insomniac home" className="m-lift mb-6">
           <Mark />
         </Link>
         <ul className="relative flex flex-col gap-2">
@@ -102,11 +102,11 @@ export function Shell({ view, onView, children }: { view: View; onView: (v: View
       {/* Phone: name + wallet on top, destinations at the bottom */}
       <div className="sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-line bg-bg px-4 md:hidden">
         <Link href="/" className="flex items-center gap-2 text-[14px] font-semibold">
-          <Mark size={24} /> Parallax
+          <Mark size={24} /> Insomniac
         </Link>
         <WalletButton />
       </div>
-      <nav aria-label="Parallax views" className="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-3 border-t border-line bg-bg md:hidden">
+      <nav aria-label="Insomniac views" className="fixed inset-x-0 bottom-0 z-30 grid h-14 grid-cols-3 border-t border-line bg-bg md:hidden">
         <span
           aria-hidden
           className="m-slide absolute left-0 top-[-1px] h-px w-1/3 bg-active"

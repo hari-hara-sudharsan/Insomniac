@@ -6,7 +6,7 @@ import { useChain } from "@/hooks/useChain";
 import { CHAIN_LIST, type ChainKey } from "@/lib/deployment";
 import { Button, Segmented } from "./ui";
 
-/** Parallax mark: one point seen from two vantage points (the pool's chain and Reactive's). */
+/** Insomniac mark: one point seen from two vantage points (the pool's chain and Reactive's). */
 export function Mark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden>

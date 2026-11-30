@@ -10,7 +10,7 @@ import { PROOFS } from "@/lib/proofs";
 import { cx } from "./ui";
 
 /*
- * The Parallax home page as a campaign zine: a case file against keeper bots.
+ * The Insomniac home page as a campaign zine: a case file against keeper bots.
  * Light and dark paper alternate across torn edges; pencil sketches, tape, a rubber stamp and comic bubbles carry
  * the story. Every figure is read from the stored on-chain proofs or the live chain, never typed by hand.
  */
@@ -210,7 +210,7 @@ function Nav() {
   return (
     <nav className="relative z-20 mx-auto flex max-w-[1240px] items-center justify-between px-5 pt-6 md:px-10">
       <Link href="/" className="flex items-baseline gap-3">
-        <span className="z-display text-[30px] leading-none">Parallax</span>
+        <span className="z-display text-[30px] leading-none">Insomniac</span>
         <span className="z-hand hidden text-[20px] leading-none text-[rgb(var(--pen))] sm:inline">stops that never sleep</span>
       </Link>
       <div className="z-type flex items-center gap-5 text-[14px] uppercase md:gap-7">
@@ -241,7 +241,7 @@ function Hero({ facts }: { facts: Facts }) {
             sleep.
           </h1>
           <p className="m-view mt-8 max-w-[44ch] text-[18px] leading-[1.55]" style={{ animationDelay: "160ms" }}>
-            Uniswap has no stop-loss, and keeper bots doze. Parallax sells your position about{" "}
+            Uniswap has no stop-loss, and keeper bots doze. Insomniac sells your position about{" "}
             <b className="num">{facts.baseSeconds.toFixed(1)} s</b> after the price crosses your line. Reactive Network runs it, so there is no bot to fail.
           </p>
           <div className="m-view mt-10 grid max-w-[560px] grid-cols-2 gap-5" style={{ animationDelay: "260ms" }}>
@@ -350,7 +350,7 @@ function CaseFile({ facts }: { facts: Facts }) {
     { art: <CheckDone />, bubble: "Sold.", caption: <>Re-checked on-chain and executed <b>{facts.baseBlocks} blocks</b> later: <b>{facts.baseSeconds.toFixed(1)} s</b>.</> },
   ];
   const panels = side === 0 ? keeper : parallax;
-  const titles = ["…with a keeper bot?", "…with Parallax?"];
+  const titles = ["…with a keeper bot?", "…with Insomniac?"];
   return (
     <section id="case" aria-labelledby="case-h" className="z-paper-dark relative pb-24 pt-28">
       <TornEdge dark seed={3} />
@@ -406,7 +406,7 @@ function CaseFile({ facts }: { facts: Facts }) {
           ))}
         </div>
         <p className="z-hand mt-10 text-center text-[24px] text-[rgb(var(--marker))]">
-          {side === 0 ? "flip it → see the same crash with Parallax" : `${facts.keeperBlocks - facts.baseBlocks} blocks sooner. On a falling market, that is the whole difference.`}
+          {side === 0 ? "flip it → see the same crash with Insomniac" : `${facts.keeperBlocks - facts.baseBlocks} blocks sooner. On a falling market, that is the whole difference.`}
         </p>
       </div>
     </section>
@@ -442,9 +442,9 @@ function Stopwatch({ facts }: { facts: Facts }) {
           </div>
           <ul className="mt-8 space-y-3 text-[18px] leading-7">
             <li><b className="num">{blocks.toLocaleString("en-US")}</b> blocks went by on Base Sepolia <span className="opacity-60">(at 200 ms each)</span>.</li>
-            <li>A typical Parallax loop needs <b>{facts.baseBlocks}</b> of them. A keeper bot we measured needed <b>{facts.keeperBlocks}</b>.</li>
+            <li>A typical Insomniac loop needs <b>{facts.baseBlocks}</b> of them. A keeper bot we measured needed <b>{facts.keeperBlocks}</b>.</li>
             <li>
-              In this time, Parallax could have closed{" "}
+              In this time, Insomniac could have closed{" "}
               <span className="z-mark z-display num text-[1.5em] leading-none">{loops.toLocaleString("en-US")}</span> stops back to back.
             </li>
           </ul>
@@ -619,7 +619,7 @@ function Cta() {
             <span className="z-mark">line.</span>
           </h2>
           <p data-reveal style={S(1)} className="mt-8 max-w-[38ch] text-[18px] leading-[1.55]">
-            The app opens with this filled in. Connect a wallet on Base Sepolia, drag your line, and Parallax watches it from then on.
+            The app opens with this filled in. Connect a wallet on Base Sepolia, drag your line, and Insomniac watches it from then on.
           </p>
         </div>
         <div className="md:col-span-5 md:col-start-8">
@@ -684,7 +684,7 @@ function Footer({ facts }: { facts: Facts }) {
     <footer className="z-paper-dark relative pb-10 pt-24">
       <TornEdge dark seed={21} />
       <div className="mx-auto max-w-[1240px] px-5 md:px-10">
-        <div className="z-display text-[clamp(72px,18vw,260px)] leading-[0.8] text-[rgb(var(--paper))]">Parallax</div>
+        <div className="z-display text-[clamp(72px,18vw,260px)] leading-[0.8] text-[rgb(var(--paper))]">Insomniac</div>
         <div className="mt-12 grid gap-10 sm:grid-cols-2 md:grid-cols-12">
           {cols.map(([h, links]) => (
             <div key={h} className="md:col-span-2">
@@ -709,7 +709,7 @@ function Footer({ facts }: { facts: Facts }) {
         </div>
         <p className="z-type mt-14 border-t border-white/15 pt-5 text-[12px] leading-5 opacity-60">
           Sources: every figure on this page is computed from {facts.loops} stored loops (origin, Lasna and callback transactions) in deployments/tx-proofs.md and
-          results/SUMMARY.md, or read live from Base Sepolia, Unichain Sepolia and Reactive Lasna. Parallax · MIT licence.
+          results/SUMMARY.md, or read live from Base Sepolia, Unichain Sepolia and Reactive Lasna. Insomniac · MIT licence.
         </p>
       </div>
     </footer>

@@ -10,14 +10,14 @@ For every second *t* in the window: if a stop triggered at *t* and filled *L* se
 
 | Fill latency | Median | Mean | p95 | $ lost per $100k (mean) |
 |---|---|---|---|---|
-| **1.4 s**: Parallax, median | 0.8 bps | 0.7 bps | 25.4 bps | $7 |
-| **2.0 s**: Parallax p90 / keeper bot median | 1.0 bps | 1.1 bps | 33.5 bps | $11 |
+| **1.4 s**: Insomniac, median | 0.8 bps | 0.7 bps | 25.4 bps | $7 |
+| **2.0 s**: Insomniac p90 / keeper bot median | 1.0 bps | 1.1 bps | 33.5 bps | $11 |
 | **4.4 s**: Legacy Reactive, derived average | 2.2 bps | 2.4 bps | 58.0 bps | $24 |
 | **7.4 s**: Legacy Reactive, derived worst | 3.0 bps | 4.2 bps | 77.2 bps | $42 |
 
-| Parallax (1.4 s) vs | Kept on average | Kept at the p95 (p95 vs p95) |
+| Insomniac (1.4 s) vs | Kept on average | Kept at the p95 (p95 vs p95) |
 |---|---|---|
-| Parallax p90 / keeper bot median (2.0 s) | 0.3 bps ($3 per $100k) | **8.1 bps ($81 per $100k)** |
+| Insomniac p90 / keeper bot median (2.0 s) | 0.3 bps ($3 per $100k) | **8.1 bps ($81 per $100k)** |
 | Legacy Reactive, derived average (4.4 s) | 1.7 bps ($17 per $100k) | **32.5 bps ($325 per $100k)** |
 | Legacy Reactive, derived worst (7.4 s) | 3.4 bps ($34 per $100k) | **51.7 bps ($517 per $100k)** |
 
@@ -25,14 +25,14 @@ For every second *t* in the window: if a stop triggered at *t* and filled *L* se
 
 | Fill latency | Median | Mean | p95 | $ lost per $100k (mean) |
 |---|---|---|---|---|
-| **1.4 s**: Parallax, median | 2.3 bps | 2.2 bps | 29.1 bps | $22 |
-| **2.0 s**: Parallax p90 / keeper bot median | 3.1 bps | 3.0 bps | 43.7 bps | $30 |
+| **1.4 s**: Insomniac, median | 2.3 bps | 2.2 bps | 29.1 bps | $22 |
+| **2.0 s**: Insomniac p90 / keeper bot median | 3.1 bps | 3.0 bps | 43.7 bps | $30 |
 | **4.4 s**: Legacy Reactive, derived average | 6.3 bps | 5.4 bps | 68.1 bps | $54 |
 | **7.4 s**: Legacy Reactive, derived worst | 7.6 bps | 6.5 bps | 76.1 bps | $65 |
 
-| Parallax (1.4 s) vs | Kept on average | Kept at the p95 (p95 vs p95) |
+| Insomniac (1.4 s) vs | Kept on average | Kept at the p95 (p95 vs p95) |
 |---|---|---|
-| Parallax p90 / keeper bot median (2.0 s) | 0.8 bps ($8 per $100k) | **14.5 bps ($145 per $100k)** |
+| Insomniac p90 / keeper bot median (2.0 s) | 0.8 bps ($8 per $100k) | **14.5 bps ($145 per $100k)** |
 | Legacy Reactive, derived average (4.4 s) | 3.1 bps ($31 per $100k) | **39.0 bps ($390 per $100k)** |
 | Legacy Reactive, derived worst (7.4 s) | 4.3 bps ($43 per $100k) | **47.0 bps ($470 per $100k)** |
 

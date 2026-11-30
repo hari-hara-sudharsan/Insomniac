@@ -1,7 +1,7 @@
-# Parallax: plan to finish 1st in Track 1 (Nov 21 → Dec 5, 2026)
+# Insomniac: plan to finish 1st in Track 1 (Nov 21 → Dec 5, 2026)
 
 Goal: stop being "one of 15 stop-loss entries". Every claim gets a transaction, a test or a command next to it, and
-Parallax offers things no other entry has at the same time. Submit **Dec 4** (one day of buffer). The video is the
+Insomniac offers things no other entry has at the same time. Submit **Dec 4** (one day of buffer). The video is the
 user's job and is not part of this plan.
 
 Rule from the brief: we borrow **ideas** from other entries, never their code. Everything gets written fresh, during
@@ -23,7 +23,7 @@ the event.
 
 ## What we take from the field
 
-| Idea | Seen in | What it becomes in Parallax | Phase |
+| Idea | Seen in | What it becomes in Insomniac | Phase |
 |---|---|---|---|
 | Show failures on-chain ("refusal room") | Ripcord, Reflex | Real txs for: unauthorized `execute` reverts, stale trigger → `RuleSkipped` → re-armed, double fire → `NOT_ACTIVE`, in-band swap correctly ignored | B, E |
 | Judges run a loop with zero setup | Ripcord tryout, Firebreak simulator | `ParallaxTryout` contract: `arm()` gives the caller a funded stop, `crash(id)` crosses it; rate-limited by timestamp; no server key | D, F |
@@ -55,7 +55,7 @@ stops · zero-setup judge tryout · on-chain refusal proofs · Sourcify + CI + c
 
 1. Push the 3 local commits (README rewrite, Vercel link, home page fix). Confirm GitHub shows them.
 2. Rotate the leaked deployer key: new testnet wallet, move remaining test funds, update `.env`. Never reuse the old one.
-3. Make the clone URL, git remote and repo name consistent (`Parallax`).
+3. Make the clone URL, git remote and repo name consistent (`Insomniac`).
 4. Verify on Sourcify (exact match) every live v4.1 contract: ParallaxReactive, both executors, VaultReactive, Vault, tokens.
    Add a `./tw.sh verify` task.
 5. CI (`.github/workflows/test.yml`): build, `forge test` (fork tests via public RPC, with retries), `forge coverage`
@@ -143,7 +143,7 @@ All contract changes land together, so we redeploy and re-benchmark once.
 4. **What-if slider:** pick a price, see which rules fire (contract tick math, no tx).
 5. **Health panel:** balances, debt, measured cost per loop, "covers ~N loops".
 6. **Panic button** for connected owners.
-7. Latency chart (Parallax vs keeper vs derived legacy). Check every page in a real browser at laptop and phone widths.
+7. Latency chart (Insomniac vs keeper vs derived legacy). Check every page in a real browser at laptop and phone widths.
 
 **Gate:** a fresh wallet completes the tryout through the UI.
 

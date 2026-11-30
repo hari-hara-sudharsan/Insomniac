@@ -1,4 +1,4 @@
-# Parallax dashboard
+# Insomniac dashboard
 
 Next.js 15 (App Router) · TypeScript · wagmi 2 / viem 2 · Tailwind. No backend: everything is read straight from
 Unichain Sepolia, Reactive Lasna and Blockscout in the browser.

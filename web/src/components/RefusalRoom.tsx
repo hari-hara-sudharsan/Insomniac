@@ -38,7 +38,7 @@ const ROWS: { key: string; claim: string; evidence: (r: R) => ReactNode }[] = [
   },
 ];
 
-/** What Parallax refuses to do, each shown with real testnet transactions (bench/refusals.mjs). */
+/** What Insomniac refuses to do, each shown with real testnet transactions (bench/refusals.mjs). */
 export function RefusalRoom() {
   return (
     <Panel i={2} title="What it refuses to do" aside={<span className="text-[13px] text-faint">live on Base Sepolia</span>}>

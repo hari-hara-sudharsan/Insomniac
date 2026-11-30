@@ -205,7 +205,7 @@ input[type="number"] {
 .m-open { animation: px-open 280ms var(--ease-out) both; }
 
 /* ─────────────────────────────────────────────────────────────────────────────
- * Landing page. One motif: the loop Parallax produces on every execution, a capsule track with three
+ * Landing page. One motif: the loop Insomniac produces on every execution, a capsule track with three
  * stations (swap, Lasna, executed). Reveals only hide content once the script has marked <html class="js">,
  * so the page reads fully without JavaScript.
  * ───────────────────────────────────────────────────────────────────────────── */

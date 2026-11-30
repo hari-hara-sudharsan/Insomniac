@@ -59,7 +59,7 @@ Source: [Uniswap docs `content/protocols/v4/deployments.mdx`](https://github.com
 
 Phase 1 TODO: re-confirm the Swap topic with `cast sig-event` and against a real PoolManager log once Foundry is installed.
 
-> **Naming note:** the project was renamed from its working name *Tripwire* to **Parallax** on 2026-11-15 (another buildathon entry uses that name). Deployments v1/v2 and Runs 1–3 below were made before the rename: same code, same events; only identifiers changed.
+> **Naming note:** the project was renamed from its working name *Tripwire* to **Insomniac** on 2026-11-15 (another buildathon entry uses that name). Deployments v1/v2 and Runs 1–3 below were made before the rename: same code, same events; only identifiers changed.
 
 ## Our deployments
 
@@ -124,7 +124,7 @@ yet; they will be verified again after the v5 deploy.
 To re-check one: `forge verify-contract --verifier sourcify --chain <id> <address> <path>:<Name> --constructor-args <hex>`
 (constructor arguments are in `contracts/broadcast/<script>/<chainId>/run-latest.json`).
 
-## Parallax Vault (deployed 2026-11-15)
+## Insomniac Vault (deployed 2026-11-15)
 
 | Contract | Chain | Address | Notes |
 |---|---|---|---|

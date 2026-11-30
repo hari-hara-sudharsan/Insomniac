@@ -1,4 +1,4 @@
-/** ABIs used by the app. Parallax + mocks are generated from the Foundry build (see ./generated). */
+/** ABIs used by the app. Insomniac + mocks are generated from the Foundry build (see ./generated). */
 export {
   parallaxExecutorAbi,
   parallaxReactiveAbi,
