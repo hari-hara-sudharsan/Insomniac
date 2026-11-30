@@ -76,7 +76,7 @@ export default function App() {
 
       <footer className="mt-12 flex flex-col gap-2 text-[12px] text-faint sm:flex-row sm:items-center sm:justify-between">
         <span>Insomniac · Reactive Omni Buildathon, Track 1 “Every Second Counts” · testnet tokens only</span>
-        <a className="hover:text-muted" href="https://github.com/hari-hara-sudharsan/Parallax" target="_blank" rel="noreferrer">
+        <a className="hover:text-muted" href="https://github.com/hari-hara-sudharsan/Insomniac" target="_blank" rel="noreferrer">
           Source and docs on GitHub
         </a>
       </footer>

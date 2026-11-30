@@ -135,5 +135,5 @@ export const NO_UPPER = 2 ** 23 - 1;
 export const LINKS = {
   lasnaTx: (h: string) => `https://lasna.reactscan.net/tx/${h}`,
   lasnaAddress: (a: string) => `https://lasna.reactscan.net/address/${a}`,
-  repo: "https://github.com/hari-hara-sudharsan/Parallax",
+  repo: "https://github.com/hari-hara-sudharsan/Insomniac",
 };

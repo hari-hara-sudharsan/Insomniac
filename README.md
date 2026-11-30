@@ -1,6 +1,6 @@
 # Insomniac
 
-[![Contracts](https://github.com/hari-hara-sudharsan/Parallax/actions/workflows/test.yml/badge.svg)](https://github.com/hari-hara-sudharsan/Parallax/actions/workflows/test.yml)
+[![Contracts](https://github.com/hari-hara-sudharsan/Insomniac/actions/workflows/test.yml/badge.svg)](https://github.com/hari-hara-sudharsan/Insomniac/actions/workflows/test.yml)
 
 ### Your Uniswap v4 positions, guarded from a parallel chain. It exits, re-centres or panics for you within about 1.4 seconds.
 
@@ -307,7 +307,7 @@ Full addresses, deploy transactions and every third-party address with its sourc
 Full copy-paste guide: **[`docs/setup.md`](docs/setup.md)**. In short:
 
 ```bash
-git clone --recursive https://github.com/hari-hara-sudharsan/Parallax && cd Insomniac
+git clone --recursive https://github.com/hari-hara-sudharsan/Insomniac && cd Insomniac
 ./tw.sh test                       # 93 Foundry tests (unit + fork tests against real Uniswap v4)
 ./tw.sh rehearse                   # free local rehearsal on a fork, no wallet needed
 cp .env.example .env               # add a testnet-only PRIVATE_KEY

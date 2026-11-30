@@ -15,7 +15,7 @@ quoted in the voice-over is in `results/` and on-chain, so say them exactly as w
 | 3 | Add both networks to MetaMask | Open the app; it offers a one-click switch to Base Sepolia and Unichain Sepolia | Both appear in MetaMask |
 | 4 | Full rehearsal | Run sections 3 and 4 once end to end, without recording | Every hop turned green |
 | 5 | Screen setup | 1920×1080, browser zoom 110%, bookmarks bar hidden, other tabs closed, notifications off (Windows: Focus assist) | Clean screen |
-| 6 | Prepare 3 tabs | Tab 1: dashboard landing. Tab 2: `github.com/hari-hara-sudharsan/Parallax`. Tab 3: `results/SUMMARY.md` on GitHub | Tabs open in that order |
+| 6 | Prepare 3 tabs | Tab 1: dashboard landing. Tab 2: `github.com/hari-hara-sudharsan/Insomniac`. Tab 3: `results/SUMMARY.md` on GitHub | Tabs open in that order |
 | 7 | Recorder | OBS or Xbox Game Bar (Win+G), microphone tested, record a 10-second test | Clear audio, no echo |
 
 ## 2. Ten minutes before recording

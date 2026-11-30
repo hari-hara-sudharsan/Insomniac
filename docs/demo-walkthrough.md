@@ -51,8 +51,8 @@ Screen settings:
 
 Open exactly these 3 tabs, in this order:
 1. **Tab 1:** https://parallax-kappa-six.vercel.app (the landing page)
-2. **Tab 2:** https://github.com/hari-hara-sudharsan/Parallax (the README)
-3. **Tab 3:** https://github.com/hari-hara-sudharsan/Parallax/blob/main/results/SUMMARY.md (the benchmark table; a backup)
+2. **Tab 2:** https://github.com/hari-hara-sudharsan/Insomniac (the README)
+3. **Tab 3:** https://github.com/hari-hara-sudharsan/Insomniac/blob/main/results/SUMMARY.md (the benchmark table; a backup)
 
 ## Part E. Get the dashboard ready (10 minutes before recording)
 

@@ -16,7 +16,7 @@ node --version
 ## 2. Get the code + dependencies
 
 ```bash
-git clone --recursive https://github.com/hari-hara-sudharsan/Parallax parallax && cd parallax
+git clone --recursive https://github.com/hari-hara-sudharsan/Insomniac insomniac && cd insomniac
 ./tw.sh install          # git submodules: forge-std, reactive-lib-omni, v4-periphery
 ./tw.sh build
 ./tw.sh test
