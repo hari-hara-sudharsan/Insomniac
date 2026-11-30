@@ -241,3 +241,112 @@ input[type="number"] {
 /* Hover lift for whole fields and tiles. */
 .lp-lift { transition: transform 200ms var(--ease-out); }
 .lp-lift:hover { transform: translateY(-6px); }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Zine landing. Paper, torn edges, tape, a rubber stamp, pencil sketches and speech bubbles:
+ * a campaign "case file" against keeper bots. Scoped under .zine so the app is untouched.
+ * Textures are generated (SVG turbulence), so nothing is downloaded.
+ * ───────────────────────────────────────────────────────────────────────────── */
+.zine {
+  --paper: 236 229 211;      /* #ECE5D3 */
+  --paper-2: 244 239 227;    /* #F4EFE3 card stock */
+  --paper-dark: 27 26 23;    /* #1B1A17 */
+  --zink: 26 24 20;          /* #1A1814 printer ink */
+  --pen: 43 75 214;          /* #2B4BD6 ballpoint, Reactive's hand */
+  --stamp: 200 52 31;        /* #C8341F */
+  --marker: 255 226 79;      /* #FFE24F highlighter */
+  --ok: 30 122 61;           /* #1E7A3D */
+  color: rgb(var(--zink));
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+.z-display { font-family: var(--font-display), Impact, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0.005em; }
+.z-type { font-family: var(--font-type), "Courier New", monospace; letter-spacing: 0.02em; }
+.z-hand { font-family: var(--font-hand), cursive; }
+
+.z-paper {
+  background-color: rgb(var(--paper));
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .35' numOctaves='2' seed='4' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120, 95, 50, 0.12) 100%);
+}
+.z-card { background-color: rgb(var(--paper-2)); background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .13 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.z-paper-dark {
+  background-color: rgb(var(--paper-dark));
+  color: rgb(var(--paper));
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse at 50% 30%, transparent 50%, rgba(0, 0, 0, 0.45) 100%);
+}
+
+/* A torn edge sits on top of the section it belongs to and overlaps the previous one. */
+.z-torn { position: absolute; left: 0; right: 0; top: -21px; height: 22px; width: 100%; pointer-events: none; }
+.z-torn path { filter: drop-shadow(0 -2px 1.5px rgba(0, 0, 0, 0.18)); }
+
+/* Masking tape. */
+.z-tape { position: relative; }
+.z-tape::before {
+  content: ""; position: absolute; top: -13px; left: 50%; width: 112px; height: 28px;
+  transform: translateX(-50%) rotate(var(--tape-rot, -3deg));
+  background: rgba(236, 222, 170, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  clip-path: polygon(2% 0, 98% 4%, 100% 30%, 97% 62%, 100% 100%, 3% 96%, 0 70%, 3% 38%);
+}
+
+/* A paper card with a soft lift. */
+.z-sheet { box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 14px 30px -12px rgba(60, 45, 20, 0.45); }
+
+/* Rubber stamp: double border, distressed by a noise mask. */
+.z-stamp {
+  display: inline-block; padding: 0.25em 0.6em; border: 0.14em double rgb(var(--stamp));
+  color: rgb(var(--stamp)); font-family: var(--font-type), monospace; text-transform: uppercase; letter-spacing: 0.12em;
+  transform: rotate(var(--rot, -7deg)); mix-blend-mode: multiply;
+  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2'/></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>");
+  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='d'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 2'/></filter><rect width='100%' height='100%' filter='url(%23d)'/></svg>");
+}
+.z-paper-dark .z-stamp { mix-blend-mode: normal; color: rgb(232 84 58); border-color: rgb(232 84 58); }
+
+/* Highlighter swipe behind a word. */
+.z-mark { position: relative; z-index: 0; white-space: nowrap; }
+.z-mark::before {
+  content: ""; position: absolute; z-index: -1; left: -0.06em; right: -0.08em; top: 60%; height: 0.3em; mix-blend-mode: multiply;
+  background: rgb(var(--marker)); transform: rotate(-1.5deg) skewX(-8deg); border-radius: 0.1em 0.3em 0.15em 0.25em;
+  transform-origin: left center; animation: z-swipe 900ms var(--ease-out) 700ms both;
+}
+@keyframes z-swipe { from { transform: rotate(-1.5deg) skewX(-8deg) scaleX(0); } to { transform: rotate(-1.5deg) skewX(-8deg) scaleX(1); } }
+
+/* Comic speech bubble. */
+.z-bubble {
+  position: relative; display: inline-block; background: #fff; color: rgb(var(--zink));
+  border: 2.5px solid rgb(var(--zink)); border-radius: 22px 26px 24px 18px; padding: 0.35em 0.75em;
+  font-family: var(--font-hand), cursive; font-weight: 700; line-height: 1.1;
+}
+.z-bubble::after {
+  content: ""; position: absolute; left: 22px; bottom: -11px; width: 18px; height: 18px; background: #fff;
+  border-right: 2.5px solid rgb(var(--zink)); border-bottom: 2.5px solid rgb(var(--zink));
+  transform: rotate(45deg) skew(10deg, 10deg);
+}
+
+/* Comic panel frame: thick ink border, slightly off-square. */
+.z-panel { border: 3px solid rgb(var(--zink)); border-radius: 4px 7px 3px 6px; background: rgb(var(--paper-2)); color: rgb(var(--zink)); }
+
+/* Sketch strokes. */
+.z-sketch { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Ticker band. */
+.z-ticker { display: flex; width: max-content; animation: z-ticker 38s linear infinite; }
+@keyframes z-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Sketch arrow button. */
+.z-arrow { transition: transform 200ms var(--ease-out); }
+.z-arrow:hover { transform: scale(1.08) rotate(-3deg); }
+.z-arrow:active { transform: scale(0.95); }
+
+/* Dashed perforation line for the receipt. */
+.z-perf { background-image: linear-gradient(to right, rgba(26, 24, 20, 0.45) 50%, transparent 50%); background-size: 10px 1.5px; background-repeat: repeat-x; height: 1.5px; }
+
+/* Hover nudge for pinned notes. */
+.z-note { transition: transform 260ms var(--ease-spring); transform: rotate(var(--rot, 0deg)); }
+.z-note:hover { transform: rotate(0deg) translateY(-4px) scale(1.02); }
+
+.zine :focus-visible { outline: 2.5px dashed rgb(var(--pen)); outline-offset: 3px; }
