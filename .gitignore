@@ -27,3 +27,4 @@ bench/node_modules/
 .taste-skill/
 analysis/data/*
 !analysis/data/base-v4/
+analysis/data/base-v4/day-*.json

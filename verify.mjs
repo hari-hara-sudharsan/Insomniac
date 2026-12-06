@@ -382,6 +382,14 @@ async function verifyReplay() {
   const run = res.runs.find((r) => r.size === 100000);
   const stop = run.stops.find((s) => s.dropBps === 300 && s.latency === 1.4);
   const kept = Math.round(stop.proceedsUsd - run.held.atLow);
+  if (existsSync(join(ROOT, "results/vault-days.json"))) {
+    const vd = json("results/vault-days.json").summary.find((x) => x.size === 10000);
+    const t = Math.round(vd.guardTotal);
+    const c2 = claim(/Range guard \(re-centre\) \| \*\*([+−-]\$[\d,]+)\*\* in total: ahead on (\d+) days/);
+    const stated = c2 && Number(c2[0].replace(/[$,]/g, "").replace("−", "-"));
+    check("README numbers", `ordinary days: range guard ${t >= 0 ? "+" : ""}${t} vs passive at $10k, ahead on ${vd.guardWins}`,
+      c2 && stated === t && Number(c2[1]) === vd.guardWins, c2 ? `README: ${c2[0]}, ${c2[1]} days` : "claim not found");
+  }
   const c = claim(/\*\*\$([\d,]+) kept\*\*/);
   check("README numbers", `crash replay headline: $${kept.toLocaleString("en-US")} kept per $100k`,
     c && Math.abs(Number(c[0].replace(/,/g, "")) - kept) <= 1, c ? `README: $${c[0]}` : "claim not found");

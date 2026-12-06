@@ -34,7 +34,7 @@ pitch:
 
 | | |
 |---|---|
-| 🌀 **LP that heals itself** | A range guard **re-centres** your v4 position when the price leaves it; the `pxLP` vault re-centres **and** steps out of crashes. Live: one crash swap fired a trailing stop **and** a re-centre from a single reactive tx (1.2 s / 1.8 s) |
+| 🌀 **LP that heals itself** | A range guard **re-centres** your v4 position when the price leaves it; the `pxLP` vault re-centres **and** steps out of crashes. On 8 ordinary days of real Base swaps it kept a ±3% position **in range 100% of the time** (passive: 70–100%) for about the same final value as a passive LP ([`results/vault-days.md`](results/vault-days.md)) |
 | 🚨 **Panic Exit, two chains** | `panic()` on either chain closes your rules there in the same tx; Reactive relays it and the other chain closes too: over **11 runs** in both directions, every one closed both chains, median **1 s** cross-chain (max 3 s) |
 | 💰 **The crash, replayed** | 10 Oct 2025, real Base v4 swaps, Uniswap Quoter prices: a −3% stop on $100k sold for $95,896 while the held ETH was worth $86,216 at the low: **$9,680 kept**. At the −5% line, a fill one block after the trigger cost 21 bps; at legacy-Reactive timing, 185 bps, because the pool's liquidity drained in seconds |
 | ⚡ **Speed** | **Median 6 Base blocks ≈ 1.2 s** from the price-crossing swap to the executed sell (p90 1.8 s, fastest 0.6 s) over **481 live rounds** on two chains (470 filled), every tx hash published |
@@ -116,8 +116,8 @@ Sourcify-verified, resolves every explorer link in the docs, and then compares e
 this README that claims it. A claim that is missing or wrong is a **FAIL**. An unreachable RPC is a **SKIP**,
 never a PASS. `--quick` skips the per-round receipts.
 
-Last full run, 6 Dec 2026: **1,102 checks, 1,102 pass, 0 fail, 0 skipped** (470 filled rounds re-derived from receipts
-and executor storage, 1,189 Quoter prices re-asked at their blocks, 14 contracts Sourcify-verified, every link resolved).
+Last full run, 6 Dec 2026: **1,103 checks, 1,103 pass, 0 fail, 0 skipped** (470 filled rounds re-derived from receipts
+and executor storage, 1,452 Quoter prices re-asked at their blocks, 14 contracts Sourcify-verified, every link resolved).
 
 ## Status of v6
 
@@ -193,6 +193,24 @@ swaps**, the exact `Swap` events `InsomniacReactive` subscribes to) and priced e
 Method, every action and both position sizes: [`results/crash-replay.md`](results/crash-replay.md)
 (`node analysis/fetch_crash_swaps.mjs && python analysis/replay_crash.py`; `node verify.mjs` re-asks the Quoter).
 It is a replay of real mainnet data, not a mainnet run.
+
+**And on ordinary days?** A crash is the worst case for re-centring, so we also replayed **8 whole days** of the same
+pool, chosen before any result was seen (the 1st and 15th of June to September 2025), and report every one
+([`results/vault-days.md`](results/vault-days.md), `node analysis/fetch_days.mjs && python analysis/replay_days.py`):
+
+| $10k, ±3% range | vs passive LP over the 8 days | Time in range | Fees |
+|---|---|---|---|
+| Range guard (re-centre) | **+$16** in total: ahead on 3 days, behind on 2, level on 3 | 100% every day (passive 70–100%) | up to 65% more on moving days |
+| pxLP vault | **+$16**: identical, because its crash breaker never fired on these days | 100% | same |
+
+At $100k the result is −$53: this pool is too thin to rebalance $50k in one swap within the 3% cap, so most
+re-centres were refused and the position behaved like a passive one.
+
+**What this says, plainly:** the range guard and the vault keep a position earning instead of sitting out of range,
+and step out of a fast crash, but at ±3% in this pool they do **not** make an LP more money than leaving it alone:
+each re-centre pays a swap that costs about what the extra fees bring in. Their value is time in range and protection
+from a stale position, not extra return. Wider ranges and re-centring without a full swap are the obvious next
+experiments; we have not run them.
 
 ## 3. What it does
 

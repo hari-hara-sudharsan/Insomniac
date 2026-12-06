@@ -1,0 +1,658 @@
+{
+ "pool": "0x96d4b53a38337a5733179751781178a2613306063c511b78cd02684739288c0a",
+ "quoter": "0xe1a6c5803e3c44368b171bd680c7d32dfc92ca47",
+ "rangeHalfWidthTicks": 300,
+ "slippageCapBps": 300,
+ "days": [
+  {
+   "day": "2025-06-01",
+   "fromBlock": 30973327,
+   "toBlock": 31016526,
+   "stats": {
+    "open": 2529.493092547583,
+    "close": 2539.321546862094,
+    "high": 2547.5641950897248,
+    "low": 2471.8022686047316,
+    "changePct": 0.38855430534550095,
+    "rangePct": 3.06504801970906,
+    "realizedVolPct": 2.2162152647533904,
+    "swaps": 7428
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 10019.427715267277,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 10054.81073273436,
+      "feesUsd": 36.61704486637856,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 43.76638055171959,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 10054.81073273436,
+      "feesUsd": 36.61704486637856,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 43.76638055171959,
+      "actions": 0,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 10054.81073273436,
+      "feesUsd": 36.61704486637856,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 43.76638055171959,
+      "actions": 0,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 100194.27715267276,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 100429.61568589875,
+      "feesUsd": 247.67880721894824,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 43.75919032545874,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 100429.61568589875,
+      "feesUsd": 247.67880721894824,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 43.75919032545874,
+      "actions": 0,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 100429.61568589875,
+      "feesUsd": 247.67880721894824,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 43.75919032545874,
+      "actions": 0,
+      "refused": 0
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-06-15",
+   "fromBlock": 31578127,
+   "toBlock": 31621326,
+   "stats": {
+    "open": 2533.358002671512,
+    "close": 2547.7603750512244,
+    "high": 2557.5031660034697,
+    "low": 2492.7725026994863,
+    "changePct": 0.5685091631156824,
+    "rangePct": 2.596733686442909,
+    "realizedVolPct": 2.022559248742248,
+    "swaps": 6903
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 10028.425458155783,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 10057.988262303279,
+      "feesUsd": 32.243127469375096,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 40.73795009869863,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 10057.988262303279,
+      "feesUsd": 32.243127469375096,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 40.73795009869863,
+      "actions": 0,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 10057.988262303279,
+      "feesUsd": 32.243127469375096,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 40.73795009869863,
+      "actions": 0,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 100284.25458155785,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 100473.62814626735,
+      "feesUsd": 216.1767979283373,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 40.72860844244868,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 100473.62814626735,
+      "feesUsd": 216.1767979283373,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 40.72860844244868,
+      "actions": 0,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 100473.62814626735,
+      "feesUsd": 216.1767979283373,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 40.72860844244868,
+      "actions": 0,
+      "refused": 0
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-07-01",
+   "fromBlock": 32269327,
+   "toBlock": 32312526,
+   "stats": {
+    "open": 2486.661341506901,
+    "close": 2405.3744764533544,
+    "high": 2499.7909396359323,
+    "low": 2389.5226560425363,
+    "changePct": -3.26891578264884,
+    "rangePct": 4.614657379981457,
+    "realizedVolPct": 2.18142025538393,
+    "swaps": 8132
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 9836.554210867558,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 9776.213190520879,
+      "feesUsd": 28.33264835536417,
+      "timeInRangePct": 85.83748695954561,
+      "ethShareAtEndPct": 99.86671597222033,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 9788.053245187477,
+      "feesUsd": 35.206640849152585,
+      "timeInRangePct": 99.99536339399559,
+      "ethShareAtEndPct": 52.60060589234591,
+      "actions": 1,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 9788.053245187477,
+      "feesUsd": 35.206640849152585,
+      "timeInRangePct": 99.99536339399559,
+      "ethShareAtEndPct": 52.60060589234591,
+      "actions": 1,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 98365.54210867558,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 97687.66561351687,
+      "feesUsd": 208.86019186171154,
+      "timeInRangePct": 85.83748695954561,
+      "ethShareAtEndPct": 99.90156275201188,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 97367.8358783136,
+      "feesUsd": 254.51045692820855,
+      "timeInRangePct": 99.99536339399559,
+      "ethShareAtEndPct": 52.791061336749664,
+      "actions": 1,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 97367.8358783136,
+      "feesUsd": 254.51045692820855,
+      "timeInRangePct": 99.99536339399559,
+      "ethShareAtEndPct": 52.791061336749664,
+      "actions": 1,
+      "refused": 0
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-07-15",
+   "fromBlock": 32874127,
+   "toBlock": 32917326,
+   "stats": {
+    "open": 3014.1912726361134,
+    "close": 3139.15019097966,
+    "high": 3142.9021968317857,
+    "low": 2930.8035226542183,
+    "changePct": 4.145686422688821,
+    "rangePct": 7.236877959853305,
+    "realizedVolPct": 3.9856047222454913,
+    "swaps": 25594
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 10207.28432113444,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 10172.364499337558,
+      "feesUsd": 96.28028821824371,
+      "timeInRangePct": 95.90456335418115,
+      "ethShareAtEndPct": 0.756649066446826,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 10212.598722876783,
+      "feesUsd": 102.91725134999388,
+      "timeInRangePct": 99.9953671531156,
+      "ethShareAtEndPct": 34.07001333122865,
+      "actions": 1,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 10212.598722876783,
+      "feesUsd": 102.91725134999388,
+      "timeInRangePct": 99.9953671531156,
+      "ethShareAtEndPct": 34.07001333122865,
+      "actions": 1,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 102072.84321134441,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 101552.92110097276,
+      "feesUsd": 792.0789897796121,
+      "timeInRangePct": 95.90456335418115,
+      "ethShareAtEndPct": 0.6744409035128697,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 101772.23744773498,
+      "feesUsd": 845.7907208419299,
+      "timeInRangePct": 99.9953671531156,
+      "ethShareAtEndPct": 33.98426513853127,
+      "actions": 1,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 101772.23744773498,
+      "feesUsd": 845.7907208419299,
+      "timeInRangePct": 99.9953671531156,
+      "ethShareAtEndPct": 33.98426513853127,
+      "actions": 1,
+      "refused": 0
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-08-01",
+   "fromBlock": 33608527,
+   "toBlock": 33651726,
+   "stats": {
+    "open": 3697.1782147848326,
+    "close": 3488.3946230114975,
+    "high": 3722.574567396984,
+    "low": 3432.3627421500223,
+    "changePct": -5.647106513243527,
+    "rangePct": 8.455161853469306,
+    "realizedVolPct": 4.231517958222957,
+    "swaps": 16434
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 9717.644674337822,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 9588.950986691802,
+      "feesUsd": 81.56910894177571,
+      "timeInRangePct": 70.46365595384295,
+      "ethShareAtEndPct": 99.57782019535406,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 9686.699515019161,
+      "feesUsd": 135.27574865956376,
+      "timeInRangePct": 99.98378015153973,
+      "ethShareAtEndPct": 43.1945857354353,
+      "actions": 2,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 9686.699515019161,
+      "feesUsd": 135.27574865956376,
+      "timeInRangePct": 99.98378015153973,
+      "ethShareAtEndPct": 43.1945857354353,
+      "actions": 2,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 97176.44674337824,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 95657.51421475578,
+      "feesUsd": 583.6954372555153,
+      "timeInRangePct": 70.46365595384295,
+      "ethShareAtEndPct": 99.69718156480893,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 95705.524577887,
+      "feesUsd": 943.4733861945299,
+      "timeInRangePct": 99.98378015153973,
+      "ethShareAtEndPct": 43.3789558994536,
+      "actions": 2,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 95705.524577887,
+      "feesUsd": 943.4733861945299,
+      "timeInRangePct": 99.98378015153973,
+      "ethShareAtEndPct": 43.3789558994536,
+      "actions": 2,
+      "refused": 0
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-08-15",
+   "fromBlock": 34213327,
+   "toBlock": 34256526,
+   "stats": {
+    "open": 4549.38254520932,
+    "close": 4444.813618092313,
+    "high": 4667.875374977879,
+    "low": 4372.733791859618,
+    "changePct": -2.2985300989278645,
+    "rangePct": 6.749589551225443,
+    "realizedVolPct": 3.755615536498489,
+    "swaps": 12632
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 9885.073495053606,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 9928.636259513023,
+      "feesUsd": 87.33228584546725,
+      "timeInRangePct": 89.44066305505395,
+      "ethShareAtEndPct": 87.34505341255579,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 9882.799128254583,
+      "feesUsd": 104.97139635119575,
+      "timeInRangePct": 99.99073945455388,
+      "ethShareAtEndPct": 36.21496656850539,
+      "actions": 1,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 9882.799128254583,
+      "feesUsd": 104.97139635119575,
+      "timeInRangePct": 99.99073945455388,
+      "ethShareAtEndPct": 36.21496656850539,
+      "actions": 1,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 98850.73495053608,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 98828.31455889909,
+      "feesUsd": 415.27482222353484,
+      "timeInRangePct": 89.44066305505395,
+      "ethShareAtEndPct": 87.5139421236483,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 98828.31455889909,
+      "feesUsd": 415.27482222353484,
+      "timeInRangePct": 89.44066305505395,
+      "ethShareAtEndPct": 87.5139421236483,
+      "actions": 219,
+      "refused": 219
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 98828.31455889909,
+      "feesUsd": 415.27482222353484,
+      "timeInRangePct": 89.44066305505395,
+      "ethShareAtEndPct": 87.5139421236483,
+      "actions": 219,
+      "refused": 219
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-09-01",
+   "fromBlock": 34947727,
+   "toBlock": 34990926,
+   "stats": {
+    "open": 4391.257657548953,
+    "close": 4314.337434664425,
+    "high": 4490.376684679951,
+    "low": 4214.612524434453,
+    "changePct": -1.7516672644406373,
+    "rangePct": 6.5430489433308425,
+    "realizedVolPct": 3.1949101078230466,
+    "swaps": 15016
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 9912.416636777969,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 9955.847973796634,
+      "feesUsd": 69.09339641148475,
+      "timeInRangePct": 98.62899490504863,
+      "ethShareAtEndPct": 78.7363502489545,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 9868.110607231123,
+      "feesUsd": 73.40525257100697,
+      "timeInRangePct": 99.99536822603056,
+      "ethShareAtEndPct": 27.61900107605464,
+      "actions": 1,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 9868.110607231123,
+      "feesUsd": 73.40525257100697,
+      "timeInRangePct": 99.99536822603056,
+      "ethShareAtEndPct": 27.61900107605464,
+      "actions": 1,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 99124.16636777968,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 99164.21007788861,
+      "feesUsd": 296.66430403713395,
+      "timeInRangePct": 98.62899490504863,
+      "ethShareAtEndPct": 78.8479992103044,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 99164.21007788861,
+      "feesUsd": 296.66430403713395,
+      "timeInRangePct": 98.62899490504863,
+      "ethShareAtEndPct": 78.8479992103044,
+      "actions": 34,
+      "refused": 34
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 99164.21007788861,
+      "feesUsd": 296.66430403713395,
+      "timeInRangePct": 98.62899490504863,
+      "ethShareAtEndPct": 78.8479992103044,
+      "actions": 34,
+      "refused": 34
+     }
+    }
+   ]
+  },
+  {
+   "day": "2025-09-15",
+   "fromBlock": 35552527,
+   "toBlock": 35595726,
+   "stats": {
+    "open": 4608.390555912071,
+    "close": 4526.973880483781,
+    "high": 4675.7821450502615,
+    "low": 4470.12807122064,
+    "changePct": -1.7667051965428948,
+    "rangePct": 4.600630464116984,
+    "realizedVolPct": 2.4862320783061476,
+    "swaps": 9834
+   },
+   "sizes": [
+    {
+     "size": 10000.0,
+     "hodl": 9911.664740172855,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 9935.565871436804,
+      "feesUsd": 49.78334494233229,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 78.78963222636678,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 9935.565871436804,
+      "feesUsd": 49.78334494233229,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 78.78963222636678,
+      "actions": 0,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 9935.565871436804,
+      "feesUsd": 49.78334494233229,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 78.78963222636678,
+      "actions": 0,
+      "refused": 0
+     }
+    },
+    {
+     "size": 100000.0,
+     "hodl": 99116.64740172855,
+     "passive": {
+      "policy": "passive",
+      "finalUsd": 99064.41568024288,
+      "feesUsd": 206.59041529815516,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 78.87114776071112,
+      "actions": 0,
+      "refused": 0
+     },
+     "guard": {
+      "policy": "guard",
+      "finalUsd": 99064.41568024288,
+      "feesUsd": 206.59041529815516,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 78.87114776071112,
+      "actions": 0,
+      "refused": 0
+     },
+     "vault": {
+      "policy": "vault",
+      "finalUsd": 99064.41568024288,
+      "feesUsd": 206.59041529815516,
+      "timeInRangePct": 100.0,
+      "ethShareAtEndPct": 78.87114776071112,
+      "actions": 0,
+      "refused": 0
+     }
+    }
+   ]
+  }
+ ],
+ "summary": [
+  {
+   "size": 10000.0,
+   "guardTotal": 16.248308709231424,
+   "guardWins": 3,
+   "vaultTotal": 16.248308709231424,
+   "vaultWins": 3,
+   "days": 8
+  },
+  {
+   "size": 100000.0,
+   "guardTotal": -52.50302530982299,
+   "guardWins": 2,
+   "vaultTotal": -52.50302530982299,
+   "vaultWins": 2,
+   "days": 8
+  }
+ ]
+}
