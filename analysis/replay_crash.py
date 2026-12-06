@@ -172,8 +172,13 @@ class Quoter:
                 try:
                     req = urllib.request.Request(RPCS[attempt % len(RPCS)], body, {"content-type": "application/json", "user-agent": "insomniac-replay"})
                     res = json.loads(urllib.request.urlopen(req, timeout=30).read())
+                    if "error" in res and "revert" in json.dumps(res["error"]).lower():
+                        hit = 0  # the pool cannot fill this trade at that block: proceeds 0, don't retry
+                        break
                     if "error" in res:
                         raise RuntimeError(res["error"])
+                    if len(res.get("result") or "") < 66:
+                        raise RuntimeError("empty eth_call result (endpoint lacks that state)")
                     hit = int(res["result"][2:66], 16)
                     break
                 except Exception:

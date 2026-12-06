@@ -43,7 +43,7 @@ pitch:
 | 📈 **No 25-rule ceiling (v6)** | Shards: independent executor + reactive pairs behind `InsomniacRegistry`; 30 rules on one pool across two shards, all filled (fork test) |
 | ✅ **Check it yourself** | `node verify.mjs`: every round re-derived from receipts and executor storage, every percentile recomputed, every Quoter price re-asked, every contract and link checked |
 | 🎮 **Try it with only gas** | `InsomniacTryout`: `arm()` gives you a funded stop, `crash(id)` crosses it. Reactive does the rest (v6 live run: filled **5 blocks ≈ 1.0 s** after the crash) |
-| 🧪 **Tested to break** | **132 Foundry tests** (fork tests on live v4, invariant fuzzing with lost and reordered events), guards checked by [mutation testing](results/mutants.md), [CI](.github/workflows/test.yml), every deployed contract **Sourcify-verified** |
+| 🧪 **Tested to break** | **140 Foundry tests** (incl. our contracts on a Base mainnet fork through the real 10 Oct 2025 crash) (fork tests on live v4, invariant fuzzing with lost and reordered events), guards checked by [mutation testing](results/mutants.md), [CI](.github/workflows/test.yml), every deployed contract **Sourcify-verified** |
 | 🎬 **Demo video** | **[Watch the live loop on YouTube](https://youtu.be/BcsHh7sqcsM)** (recorded before the rename) |
 | 🖥️ **Dashboard** | **[parallax-kappa-six.vercel.app](https://parallax-kappa-six.vercel.app)**: connect MetaMask on Base Sepolia, then **Run a loop yourself → Arm → Crash** (only gas needed) |
 
@@ -54,7 +54,7 @@ pitch:
 | **Execution** | 481 live rounds (v3, v5 and v6) with every origin → reactive → callback hash: [`results/SUMMARY.md`](results/SUMMARY.md). Live runs (cron retry with no trade, cross-chain Panic Exit, fresh-wallet tryout, debt-pause recovery): [`deployments/tx-proofs.md`](deployments/tx-proofs.md). Re-check them all: `node verify.mjs`. |
 | **Integration** | [What the reactive contract decides](#the-reactive-contract-does-the-real-work): the order book for two chains, pool subscriptions from inside `react()`, de-duplication, trailing raises, re-arming, panic relay, and in v6 its own retry clock. Remove it and nothing fires. |
 | **Usefulness** | LP guards that re-centre, a crash-breaker vault and cross-chain Panic Exit on real Uniswap v4, measured on the real 10 Oct 2025 crash: [`results/crash-replay.md`](results/crash-replay.md). |
-| **Craft** | 132 tests incl. invariant fuzzing, [mutants](results/mutants.md), [CI](.github/workflows/test.yml), [coverage](results/coverage.md), [Slither triage](results/slither-triage.md), Sourcify, [claims → evidence](docs/CLAIMS.md), one-command [`verify.mjs`](verify.mjs), [copy-paste setup](docs/setup.md). |
+| **Craft** | 140 tests incl. a Base mainnet fork, invariant fuzzing, [mutants](results/mutants.md), [CI](.github/workflows/test.yml), [coverage](results/coverage.md), [Slither triage](results/slither-triage.md), Sourcify, [claims → evidence](docs/CLAIMS.md), one-command [`verify.mjs`](verify.mjs), [copy-paste setup](docs/setup.md). |
 
 ---
 
@@ -126,7 +126,7 @@ and executor storage, 1,452 Quoter prices re-asked at their blocks, 14 contracts
 | Stuck rule | re-checked on the next swap | also retried by Reactive's `Cron10` tick, no trade needed |
 | Rules per pool | 25 | 25 per shard, any number of shards (`InsomniacRegistry`) |
 | Callbacks per swap | 3 | 2 (keeps the cron subscription inside the 900k gas cap) |
-| Tests | 119 | **132**, incl. a fork test where only the timer fills a stuck stop, and 30 rules on one pool across two shards |
+| Tests | 119 | **140**, incl. our contracts on a Base mainnet fork through the real crash, a fork test where only the timer fills a stuck stop, and 30 rules on one pool across two shards |
 | Live rounds | 130 | **307** (237 Base + 70 Unichain), 302 filled |
 | Cron retry, live | — | **yes**: a stop refused by its slippage cap was filled by the `Cron10` tick 36 s later, with **zero** swaps in the pool in between ([proof](#v6-live-a-refused-stop-filled-by-the-timer)) |
 
@@ -189,6 +189,24 @@ swaps**, the exact `Swap` events `InsomniacReactive` subscribes to) and priced e
 | −5% stop on $10k, one block after the trigger (Insomniac) vs legacy-Reactive timing | **21 bps** vs **185 bps** cost: the pool's liquidity drained in seconds, and speed alone kept **$228** |
 | −5% stop on $100k | refused 54 times by the 3% slippage cap instead of selling into an empty pool |
 | LP range guard and vault, $10k, ±3% | 100% / 96% time in range vs 52% passive, ~5× the fees, but **$494 / $625 behind** the passive LP: re-centring during a one-way fall swaps at crash prices |
+
+**Then we ran our real contracts on it.** A Foundry fork of **Base mainnet** at the moment before each real crossing
+swap: deploy `InsomniacReactive` and `InsomniacExecutor`, arm the stop on the real ETH/USDC pool (native ETH, the
+pool's real key), roll to the block where the real swap crossed and hand `react()` that swap's real log, then roll to
+the landing block (every real transaction in between applied by the chain itself) and deliver the callback through
+Base's real Callback Proxy address. The executor re-checks the live price and sells through the real PoolManager:
+
+| On a Base mainnet fork, our contracts | Received | Quoter replay said |
+|---|---|---|
+| −3% stop, $100k, filled the next block | **$95,896.02** | $95,896.02 |
+| −5% stop, $10k, 1 block after the crossing | **$9,477.16** | $9,477.16 |
+| −5% stop, $10k, 3 blocks after (legacy timing) | **$9,248.68**: **$228 lost to two blocks of waiting** | $9,248.68 |
+| −5% stop, $100k | **refused** by the 3% slippage cap; deposit kept as WETH, rule still armed | refused |
+
+`BASE_ARCHIVE_RPC=<archive rpc> forge test --match-contract InsomniacBaseCrashFork -vv`
+([`test/InsomniacBaseCrash.fork.t.sol`](contracts/test/InsomniacBaseCrash.fork.t.sol); defaults to a free public
+archive endpoint). The model and our contracts agree to the cent, so the replay numbers above are what the deployed
+code would have done on that pool that day.
 
 Method, every action and both position sizes: [`results/crash-replay.md`](results/crash-replay.md)
 (`node analysis/fetch_crash_swaps.mjs && python analysis/replay_crash.py`; `node verify.mjs` re-asks the Quoter).
@@ -424,7 +442,7 @@ Full copy-paste guide: **[`docs/setup.md`](docs/setup.md)**. In short:
 
 ```bash
 git clone --recursive https://github.com/hari-hara-sudharsan/Insomniac && cd Insomniac
-./tw.sh test                       # 132 Foundry tests (unit + fork tests against real Uniswap v4)
+./tw.sh test                       # 140 Foundry tests (unit + fork tests against real Uniswap v4)
 node verify.mjs                    # re-check every README number from public RPCs, no keys
 python analysis/replay_crash.py    # the 10 Oct 2025 crash on real Base v4 swaps (cached Quoter answers)
 ./tw.sh rehearse                   # free local rehearsal on a fork, no wallet needed

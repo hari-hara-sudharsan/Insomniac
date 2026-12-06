@@ -33,10 +33,17 @@ jobs:
 
       - name: Test (unit + live v4 fork)
         # Public RPCs occasionally rate-limit; retry once before failing.
-        run: forge test -vv || (sleep 20 && forge test -vv)
+        run: forge test -vv --no-match-contract InsomniacBaseCrashFork || (sleep 20 && forge test -vv --no-match-contract InsomniacBaseCrashFork)
+
+      - name: The 10 Oct 2025 crash on a Base mainnet fork (public archive RPC)
+        # Our contracts against the real pool's state that day. Needs a public archive RPC, which can drop
+        # connections, so it retries and is reported separately from the core suite.
+        continue-on-error: true
+        run: |
+          for i in 1 2 3; do forge test -vv --match-contract InsomniacBaseCrashFork && exit 0; sleep 30; done; exit 1
 
       - name: Coverage summary
         run: |
           # --ir-minimum: coverage compiles without the optimizer, which hits stack-too-deep in the v4 helpers.
-          forge coverage --ir-minimum --report summary --no-match-coverage "(test|script|lib)/" | tee coverage.txt
+          forge coverage --ir-minimum --report summary --no-match-coverage "(test|script|lib)/" --no-match-contract InsomniacBaseCrashFork | tee coverage.txt
           echo '```' >> "$GITHUB_STEP_SUMMARY"; cat coverage.txt >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"

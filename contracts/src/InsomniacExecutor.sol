@@ -51,6 +51,7 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
     // ── Errors ──────────────────────────────────────────────────────────────
     error ZeroAmount();
     error NativeCurrencyNotSupported();
+    error WrongNativeAmount(uint256 sent, uint256 expected);
     error DynamicFeeNotSupported();
     error PoolNotInitialized();
     error UnsupportedRuleType(RuleType ruleType);
@@ -112,8 +113,9 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
     // ════════════════════════════════════════════════════════════════════════
 
     /// @notice Create a swap rule (stop-loss, take-profit, or both as a bracket). Pulls `amountIn` of the
-    ///         input token from the caller (approve first).
-    /// @param key Uniswap v4 pool to watch and trade in (ERC20/ERC20, static fee).
+    ///         input token from the caller (approve first), or takes it as `msg.value` when the input is native
+    ///         ETH (it is then held as WETH, apart from the callback-gas balance).
+    /// @param key Uniswap v4 pool to watch and trade in (static fee; currency0 may be native ETH).
     /// @param ruleType STOP_LOSS or TAKE_PROFIT (UI label; when it fires is decided by the bounds).
     /// @param zeroForOne true = sell currency0 for currency1, false = sell currency1 for currency0.
     /// @param lowerTick Fire when tick <= lowerTick (NO_LOWER = no lower bound).
@@ -129,13 +131,13 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
         int24 upperTick,
         uint128 amountIn,
         uint16 maxSlippageBps
-    ) external nonReentrant returns (uint256 ruleId) {
+    ) external payable nonReentrant returns (uint256 ruleId) {
         // ── Checks
         if (ruleType == RuleType.RANGE_GUARD || ruleType == RuleType.TRAILING_STOP) revert UnsupportedRuleType(ruleType);
         if (amountIn == 0) revert ZeroAmount();
         _checkBounds(lowerTick, upperTick);
         _checkSlippage(maxSlippageBps);
-        bytes32 poolId = _checkPoolAndBounds(key, lowerTick, upperTick);
+        bytes32 poolId = _checkPoolAndBounds(key, lowerTick, upperTick, true);
 
         // ── Effects
         ruleId = _storeRule(
@@ -158,7 +160,7 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
         );
 
         // ── Interactions
-        ERC20(_inputToken(key, zeroForOne)).safeTransferFrom(msg.sender, address(this), amountIn);
+        _pullDeposit(key, zeroForOne, amountIn);
         emit RuleCreated(ruleId, msg.sender, poolId, ruleType, lowerTick, upperTick, zeroForOne, amountIn, 0, 0);
     }
 
@@ -175,7 +177,7 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
         int24 trailTicks,
         uint128 amountIn,
         uint16 maxSlippageBps
-    ) external nonReentrant returns (uint256 ruleId) {
+    ) external payable nonReentrant returns (uint256 ruleId) {
         if (amountIn == 0) revert ZeroAmount();
         if (trailTicks < MIN_TRAIL_TICKS || trailTicks > MAX_TRAIL_TICKS) revert InvalidTrail(trailTicks);
         _checkSlippage(maxSlippageBps);
@@ -195,10 +197,10 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
             poolId: bytes32(0),
             positionId: 0
         });
-        r.poolId = _checkPoolAndBounds(key, r.lowerTick, r.upperTick);
+        r.poolId = _checkPoolAndBounds(key, r.lowerTick, r.upperTick, true);
         ruleId = _storeRule(key, r);
 
-        ERC20(_inputToken(key, zeroForOne)).safeTransferFrom(msg.sender, address(this), amountIn);
+        _pullDeposit(key, zeroForOne, amountIn);
         emit RuleCreated(
             ruleId, msg.sender, r.poolId, RuleType.TRAILING_STOP, r.lowerTick, r.upperTick, zeroForOne, amountIn, 0, trailTicks
         );
@@ -237,7 +239,7 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
             poolId: bytes32(0),
             positionId: positionId
         });
-        r.poolId = _checkPoolAndBounds(key, r.lowerTick, r.upperTick);
+        r.poolId = _checkPoolAndBounds(key, r.lowerTick, r.upperTick, false); // LP guards: ERC20 pools only
 
         // ── Effects
         ruleId = _storeRule(key, r);
@@ -260,7 +262,7 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
         if (r.ruleType == RuleType.RANGE_GUARD) {
             _nft().transferFrom(address(this), msg.sender, r.positionId);
         } else {
-            ERC20(_inputToken(_poolKeys[r.poolId], r.zeroForOne)).safeTransfer(msg.sender, r.amountIn);
+            _payOut(_inputCurrency(_poolKeys[r.poolId], r.zeroForOne), msg.sender, r.amountIn);
         }
         emit RuleCancelled(ruleId, msg.sender);
     }
@@ -405,7 +407,7 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
         } else {
             (uint160 sqrtPriceX96,,,) = POOL_MANAGER.getSlot0(key.toId());
             ok = _swapAndReport(ruleId, r, key, sqrtPriceX96, origin);
-            if (!ok) ERC20(_inputToken(key, r.zeroForOne)).safeTransfer(r.owner, r.amountIn);
+            if (!ok) _payOut(_inputCurrency(key, r.zeroForOne), r.owner, r.amountIn);
         }
         if (!ok) {
             r.status = RuleStatus.CANCELLED; // value returned as-is instead of converted
@@ -520,6 +522,11 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
             bytes memory result
         ) {
             (uint256 refund, uint256 amountOut) = abi.decode(result, (uint256, uint256));
+            // Native ETH (proceeds or an unsold remainder) is paid out here, after the PoolManager is locked again.
+            Currency outC = _inputCurrency(key, !r.zeroForOne);
+            Currency inC = _inputCurrency(key, r.zeroForOne);
+            if (outC.isAddressZero()) _payOut(outC, r.owner, amountOut);
+            if (inC.isAddressZero()) _payOut(inC, r.owner, refund);
             (uint256 out0, uint256 out1) = r.zeroForOne ? (refund, amountOut) : (amountOut, refund);
             _recordExecution(ruleId, r.owner, key, out0, out1, origin);
             return true;
@@ -719,17 +726,19 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
         _ownerRules[r.owner].push(ruleId);
     }
 
-    /// @dev Pool must be a live ERC20/ERC20 static-fee pool, and the rule must not fire immediately
-    ///      (an instant trigger is almost always a UI / direction mistake).
-    function _checkPoolAndBounds(PoolKey memory key, int24 lowerTick, int24 upperTick)
+    /// @dev Pool must be a live static-fee pool, and the rule must not fire immediately (an instant trigger is
+    ///      almost always a UI / direction mistake). Native ETH (currency0 = address(0), the usual v4 ETH pool) is
+    ///      allowed for swap rules; LP guards stay ERC20/ERC20.
+    function _checkPoolAndBounds(PoolKey memory key, int24 lowerTick, int24 upperTick, bool allowNative)
         internal
         view
         returns (bytes32 poolId)
     {
-        if (key.currency0.isAddressZero()) revert NativeCurrencyNotSupported();
+        bool native0 = key.currency0.isAddressZero();
+        if (native0 && !allowNative) revert NativeCurrencyNotSupported();
         // Solmate's SafeTransferLib treats a code-less address as a successful transfer, so a pool
         // initialised with fake currency addresses could arm a rule without any deposit. Reject it.
-        if (Currency.unwrap(key.currency0).code.length == 0) revert TokenHasNoCode(Currency.unwrap(key.currency0));
+        if (!native0 && Currency.unwrap(key.currency0).code.length == 0) revert TokenHasNoCode(Currency.unwrap(key.currency0));
         if (Currency.unwrap(key.currency1).code.length == 0) revert TokenHasNoCode(Currency.unwrap(key.currency1));
         if (LPFeeLibrary.isDynamicFee(key.fee)) revert DynamicFeeNotSupported();
         (uint160 sqrtPriceX96, int24 tick,,) = POOL_MANAGER.getSlot0(key.toId());
@@ -766,6 +775,23 @@ contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecut
 
     function _inputToken(PoolKey memory key, bool zeroForOne) internal pure returns (address) {
         return Currency.unwrap(zeroForOne ? key.currency0 : key.currency1);
+    }
+
+    function _inputCurrency(PoolKey memory key, bool zeroForOne) internal pure returns (Currency) {
+        return zeroForOne ? key.currency0 : key.currency1;
+    }
+
+    /// @dev Take the rule's deposit: ERC20 via transferFrom (msg.value must be 0), native ETH via msg.value,
+    ///      wrapped at once so it never sits in the callback-gas balance.
+    function _pullDeposit(PoolKey memory key, bool zeroForOne, uint128 amountIn) internal {
+        address token = _inputToken(key, zeroForOne);
+        if (token == address(0)) {
+            if (msg.value != amountIn) revert WrongNativeAmount(msg.value, amountIn);
+            WRAPPED_NATIVE.deposit{value: amountIn}();
+        } else {
+            if (msg.value != 0) revert WrongNativeAmount(msg.value, 0);
+            ERC20(token).safeTransferFrom(msg.sender, address(this), amountIn);
+        }
     }
 
 

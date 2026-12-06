@@ -21,6 +21,7 @@ import {IPositionManager} from "@uniswap/v4-periphery/src/interfaces/IPositionMa
 import {Actions} from "@uniswap/v4-periphery/src/libraries/Actions.sol";
 import {IAllowanceTransfer} from "permit2/src/interfaces/IAllowanceTransfer.sol";
 import {IERC721} from "forge-std/interfaces/IERC721.sol";
+import {IERC20} from "forge-std/interfaces/IERC20.sol";
 
 import {InsomniacExecutor} from "../src/InsomniacExecutor.sol";
 import {InsomniacTryout} from "../src/InsomniacTryout.sol";
@@ -1256,5 +1257,116 @@ contract InsomniacForkTest is Test {
         vm.prank(alice);
         vm.expectRevert();
         registry.addShard(address(0xB), address(0xC));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  v6: native ETH pools (the usual v4 ETH/USDC shape: currency0 = address(0))
+    // ════════════════════════════════════════════════════════════════════════
+
+    address constant WETH9 = 0x4200000000000000000000000000000000000006;
+
+    /// @dev The test liquidity/swap routers refund unused ETH to the caller (this contract).
+    receive() external payable {}
+
+    function _nativePool() internal returns (PoolKey memory k) {
+        k = PoolKey(Currency.wrap(address(0)), Currency.wrap(address(usdc)), 3000, 60, IHooks(address(0)));
+        PM.initialize(k, PoolMath.sqrtPriceX96(3000e6, 1e18)); // 3000 USDC per ETH
+        vm.deal(address(this), 1_000 ether);
+        LP_ROUTER.modifyLiquidity{value: 500 ether}(
+            k, ModifyLiquidityParams({tickLower: -887220, tickUpper: 887220, liquidityDelta: 1e16, salt: 0}), ""
+        );
+    }
+
+    function _nativeStop(PoolKey memory k, address owner_, uint256 amount) internal returns (uint256 id) {
+        (, int24 t,,) = PM.getSlot0(k.toId());
+        vm.deal(owner_, amount);
+        vm.prank(owner_);
+        id = executor.createRule{value: amount}(k, RuleType.STOP_LOSS, true, t - 300, NO_UPPER, uint128(amount), 300);
+    }
+
+    function _crashNative(PoolKey memory k, uint256 ethIn) internal {
+        SWAP_ROUTER.swap{value: ethIn}(
+            k, SwapParams(true, -int256(ethIn), TickMath.MIN_SQRT_PRICE + 1), PoolSwapTest.TestSettings(false, false), ""
+        );
+    }
+
+    function test_native_stopLoss_sellsEthForUsdc_depositHeldAsWeth() public {
+        PoolKey memory k = _nativePool();
+        uint256 gasBalance = address(executor).balance;
+        uint256 id = _nativeStop(k, alice, 1 ether);
+        assertEq(IERC20(WETH9).balanceOf(address(executor)), 1 ether, "deposit wrapped");
+        assertEq(address(executor).balance, gasBalance, "callback-gas balance untouched by the deposit");
+
+        _crashNative(k, 30 ether);
+        uint256 before = usdc.balanceOf(alice);
+        int24 observed = _tickOf(k);
+        vm.prank(CALLBACK_PROXY);
+        executor.execute(address(reactive), id, observed, 1, block.number);
+        assertEq(uint8(executor.getRule(id).status), uint8(RuleStatus.EXECUTED));
+        assertGt(usdc.balanceOf(alice), before, "alice got USDC for her ETH");
+        assertEq(IERC20(WETH9).balanceOf(address(executor)), 0, "escrow spent");
+        assertEq(address(executor).balance, gasBalance, "no ETH left behind in the gas balance");
+    }
+
+    function test_native_takeProfit_paysOutNativeEth() public {
+        PoolKey memory k = _nativePool();
+        (, int24 t,,) = PM.getSlot0(k.toId());
+        usdc.mint(alice, 3_000e6);
+        vm.startPrank(alice);
+        usdc.approve(address(executor), type(uint256).max);
+        uint256 id = executor.createRule(k, RuleType.TAKE_PROFIT, false, -887000, t + 300, 3_000e6, 300);
+        vm.stopPrank();
+        // Pump ETH: sell USDC into the pool.
+        SWAP_ROUTER.swap(k, SwapParams(false, -int256(300_000e6), TickMath.MAX_SQRT_PRICE - 1), PoolSwapTest.TestSettings(false, false), "");
+        uint256 before = alice.balance;
+        int24 observed = _tickOf(k);
+        vm.prank(CALLBACK_PROXY);
+        executor.execute(address(reactive), id, observed, 1, block.number);
+        assertEq(uint8(executor.getRule(id).status), uint8(RuleStatus.EXECUTED));
+        assertGt(alice.balance, before, "proceeds paid in native ETH");
+    }
+
+    function test_native_cancelRefundsEth_andWrongValueReverts() public {
+        PoolKey memory k = _nativePool();
+        (, int24 t,,) = PM.getSlot0(k.toId());
+        vm.deal(alice, 2 ether);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.WrongNativeAmount.selector, 0.5 ether, 1 ether));
+        executor.createRule{value: 0.5 ether}(k, RuleType.STOP_LOSS, true, t - 300, NO_UPPER, 1 ether, 300);
+
+        uint256 id = _nativeStop(k, alice, 1 ether);
+        uint256 before = alice.balance;
+        vm.prank(alice);
+        executor.cancelRule(id);
+        assertEq(alice.balance, before + 1 ether, "refunded in ETH");
+        assertEq(IERC20(WETH9).balanceOf(address(executor)), 0);
+    }
+
+    function test_native_ownerThatRejectsEth_getsWeth_executionNeverFails() public {
+        PoolKey memory k = _nativePool();
+        address rejecter = address(new EthRejecter());
+        uint256 id = _nativeStop(k, rejecter, 1 ether);
+        vm.prank(rejecter);
+        executor.cancelRule(id); // the ETH refund fails → paid as WETH instead, no revert
+        assertEq(IERC20(WETH9).balanceOf(rejecter), 1 ether);
+    }
+
+    function test_native_ethSentToErc20Rule_reverts() public {
+        (bool z, int24 lower, int24 upper) = _stopLossParams();
+        vm.deal(alice, 1 ether);
+        vm.prank(alice);
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.WrongNativeAmount.selector, 1 ether, 0));
+        executor.createRule{value: 1 ether}(key, RuleType.STOP_LOSS, z, lower, upper, 1 ether, 100);
+    }
+
+    function _tickOf(PoolKey memory k) internal view returns (int24 t) {
+        (, t,,) = PM.getSlot0(k.toId());
+    }
+}
+
+/// @dev A contract owner that refuses ETH: native payouts must fall back to WETH, not revert.
+contract EthRejecter {
+    receive() external payable {
+        revert("no ETH");
     }
 }

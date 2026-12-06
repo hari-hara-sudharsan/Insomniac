@@ -22,6 +22,13 @@ import {SafeTransferLib} from "solmate/src/utils/SafeTransferLib.sol";
 
 import {PoolMath} from "../libraries/PoolMath.sol";
 
+/// @notice Minimal WETH9 interface (OP Stack predeploy at 0x4200…0006 on Base and Unichain, mainnet and Sepolia).
+interface IWETH9 {
+    function deposit() external payable;
+    function withdraw(uint256 amount) external;
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
 /// @title V4LiquidityOps
 /// @notice Shared Uniswap v4 plumbing for Insomniac contracts that move liquidity: exact-input swaps through
 ///         `PoolManager.unlock`, rebalancing held tokens to a range's ratio, minting positions through
@@ -39,6 +46,14 @@ abstract contract V4LiquidityOps is IUnlockCallback {
     uint256 internal constant Q96 = 1 << 96;
     /// @dev Canonical Permit2 (same address on every chain); PositionManager pulls tokens through it.
     IAllowanceTransfer internal constant PERMIT2 = IAllowanceTransfer(0x000000000022D473030F116dDEE9F6B43aC78BA3);
+    /// @notice Native-ETH deposits are held as WETH, never as this contract's ETH balance: that balance pays
+    ///         Reactive's callback gas, and the Callback Proxy may charge it, so user funds must not sit in it.
+    ///         WETH is unwrapped only inside the swap that spends it. OP Stack predeploy, verified on Base and
+    ///         Unichain (mainnet and Sepolia) with `symbol() == "WETH"`.
+    IWETH9 public constant WRAPPED_NATIVE = IWETH9(0x4200000000000000000000000000000000000006);
+    /// @dev Gas forwarded when paying out native ETH. If the owner can't take ETH with this much, it gets WETH
+    ///      instead, so a contract owner can never make an execution (and its callback gas) fail.
+    uint256 internal constant NATIVE_PAYOUT_GAS = 30_000;
 
     IPoolManager public immutable POOL_MANAGER;
     IPositionManager public immutable POSITION_MANAGER;
@@ -79,18 +94,47 @@ abstract contract V4LiquidityOps is IUnlockCallback {
         (Currency currencyIn, Currency currencyOut) =
             zeroForOne ? (key.currency0, key.currency1) : (key.currency1, key.currency0);
 
-        // Pay what we owe: sync → transfer → settle.
+        // Pay what we owe: sync → transfer → settle. Native ETH is held as WETH and unwrapped just for this.
         POOL_MANAGER.sync(currencyIn);
-        ERC20(Currency.unwrap(currencyIn)).safeTransfer(address(POOL_MANAGER), amountInPaid);
-        uint256 paid = POOL_MANAGER.settle();
+        uint256 paid;
+        if (currencyIn.isAddressZero()) {
+            WRAPPED_NATIVE.withdraw(amountInPaid);
+            paid = POOL_MANAGER.settle{value: amountInPaid}();
+        } else {
+            ERC20(Currency.unwrap(currencyIn)).safeTransfer(address(POOL_MANAGER), amountInPaid);
+            paid = POOL_MANAGER.settle();
+        }
         if (paid != amountInPaid) revert SettleMismatch(paid, amountInPaid);
-        // Collect the proceeds straight to the rule owner.
-        POOL_MANAGER.take(currencyOut, recipient, amountOut);
 
-        // If the pool ran out of liquidity before the full amount was sold, refund the remainder.
         uint256 refund = amountIn - amountInPaid;
-        if (refund > 0) ERC20(Currency.unwrap(currencyIn)).safeTransfer(recipient, refund);
+        if (currencyOut.isAddressZero()) {
+            // Native proceeds come here and are wrapped; the caller pays them out AFTER unlock returns, so no
+            // external call to the owner ever happens while the PoolManager is unlocked.
+            POOL_MANAGER.take(currencyOut, address(this), amountOut);
+            WRAPPED_NATIVE.deposit{value: amountOut}();
+        } else {
+            POOL_MANAGER.take(currencyOut, recipient, amountOut); // proceeds straight to the rule owner
+        }
+        // If the pool ran out of liquidity before the full amount was sold, refund the remainder (a native
+        // remainder is still WETH here and is paid out by the caller, like native proceeds).
+        if (refund > 0 && !currencyIn.isAddressZero()) ERC20(Currency.unwrap(currencyIn)).safeTransfer(recipient, refund);
         return abi.encode(refund, amountOut);
+    }
+
+    /// @dev Pay `amount` of `currency` to `to`. Native ETH is held as WETH: unwrap it and send ETH with a gas cap,
+    ///      falling back to WETH if the recipient can't take ETH. Never reverts on the recipient's behaviour.
+    function _payOut(Currency currency, address to, uint256 amount) internal {
+        if (amount == 0 || to == address(this)) return;
+        if (!currency.isAddressZero()) {
+            ERC20(Currency.unwrap(currency)).safeTransfer(to, amount);
+            return;
+        }
+        WRAPPED_NATIVE.withdraw(amount);
+        (bool ok,) = to.call{value: amount, gas: NATIVE_PAYOUT_GAS}("");
+        if (!ok) {
+            WRAPPED_NATIVE.deposit{value: amount}();
+            require(WRAPPED_NATIVE.transfer(to, amount), "WETH transfer");
+        }
     }
 
     /// @notice Lets PositionManager `safeTransferFrom` positions to us (we use plain transferFrom ourselves).
