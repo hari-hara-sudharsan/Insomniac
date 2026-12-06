@@ -24,9 +24,10 @@ pitch:
    liquidity out of a fast fall and re-enters when the market calms.
 2. **One Panic Exit for two chains.** One transaction on either chain closes everything you hold there, and Reactive
    closes the rest on the other chain.
-3. **Priced on a real crash, not on candles.** We replayed the 10 Oct 2025 crash from **2,336 real swaps** of Uniswap
-   v4's ETH/USDC pool on Base mainnet and priced every trade with **Uniswap's own Quoter at that block**. We publish
-   the parts that went against us too ([`results/crash-replay.md`](results/crash-replay.md)).
+3. **Proven on real crashes, with our real contracts.** Our reactive contract and executor ran on a **fork of Base
+   mainnet** through the 10 Oct 2025 crash, fed the crash's real swap logs, and sold through the real pool; across
+   **239 stops on the 6 worst crash days** we measured what each block of delay does to a fill. We publish the
+   parts that went against us too.
 4. **It does not get stuck, and it does not fill blind.** v6 retries a stuck rule on Reactive's cron with no trade
    needed. Every fill is re-checked on-chain and refused past its slippage cap.
 5. **Every number checks itself.** `node verify.mjs` re-reads each figure in this README from public RPCs and prints
@@ -36,7 +37,7 @@ pitch:
 |---|---|
 | 🌀 **LP that heals itself** | A range guard **re-centres** your v4 position when the price leaves it; the `pxLP` vault re-centres **and** steps out of crashes. On 8 ordinary days of real Base swaps it kept a ±3% position **in range 100% of the time** (passive: 70–100%) for about the same final value as a passive LP ([`results/vault-days.md`](results/vault-days.md)) |
 | 🚨 **Panic Exit, two chains** | `panic()` on either chain closes your rules there in the same tx; Reactive relays it and the other chain closes too: over **11 runs** in both directions, every one closed both chains, median **1 s** cross-chain (max 3 s) |
-| 💰 **The crash, replayed** | 10 Oct 2025, real Base v4 swaps, Uniswap Quoter prices: a −3% stop on $100k sold for $95,896 while the held ETH was worth $86,216 at the low: **$9,680 kept**. At the −5% line, a fill one block after the trigger cost 21 bps; at legacy-Reactive timing, 185 bps, because the pool's liquidity drained in seconds |
+| 💰 **The crash, replayed** | 10 Oct 2025, real Base v4 swaps, Uniswap Quoter prices: a −3% stop on $100k sold for $95,896 while the held ETH was worth $86,216 at the low: **$9,680 kept**. Across **239 stops on the 6 worst crash days** since v4 launched on Base, waiting is a coin flip on average but the misses grow with every block: at 30 s a stop lands **±$1,284 per $100k** away from its price on average, worst case **−$10,192** |
 | ⚡ **Speed** | **Median 6 Base blocks ≈ 1.2 s** from the price-crossing swap to the executed sell (p90 1.8 s, fastest 0.6 s) over **481 live rounds** on two chains (470 filled), every tx hash published |
 | 🤖 **vs a keeper bot** | Same pool, same crossing swap: on Base a 250 ms-polling bot with a warm RPC needs **10 blocks ≈ 2.0 s**, Insomniac 6. On Unichain's 1 s blocks they tie (2 blocks; the bot's p90 is one block better). Insomniac needs no server, hot key or uptime |
 | ⏱️ **Never stuck (v6)** | A rule whose sale was refused is retried by Reactive's `Cron10` tick, **without any trade in the pool** (fork test on real v4) |
@@ -116,8 +117,8 @@ Sourcify-verified, resolves every explorer link in the docs, and then compares e
 this README that claims it. A claim that is missing or wrong is a **FAIL**. An unreachable RPC is a **SKIP**,
 never a PASS. `--quick` skips the per-round receipts.
 
-Last full run, 6 Dec 2026: **1,103 checks, 1,103 pass, 0 fail, 0 skipped** (470 filled rounds re-derived from receipts
-and executor storage, 1,452 Quoter prices re-asked at their blocks, 14 contracts Sourcify-verified, every link resolved).
+Last full run, 6 Dec 2026: **1,104 checks, 1,104 pass, 0 fail, 0 skipped** (470 filled rounds re-derived from receipts
+and executor storage, 3,612 Quoter prices re-asked at their blocks, 14 contracts Sourcify-verified, every link resolved).
 
 ## Status of v6
 
@@ -207,6 +208,25 @@ Base's real Callback Proxy address. The executor re-checks the live price and se
 ([`test/InsomniacBaseCrash.fork.t.sol`](contracts/test/InsomniacBaseCrash.fork.t.sol); defaults to a free public
 archive endpoint). The model and our contracts agree to the cent, so the replay numbers above are what the deployed
 code would have done on that pool that day.
+
+**One stop is an anecdote, so we measured 239.** The $228 above is one stop. To see what speed is really worth, we
+took the **6 days since v4 launched on Base with the largest ETH fall from open to low** (a rule fixed before any fill
+was measured; we first ranked by high-low range, saw it picks up-days, and switched, and both rankings are
+published) and, for every stop line from −1% to each day's low in 0.5% steps (239 stops), priced the same sale with
+Uniswap's Quoter 1, 2, 3, 4, 8 and 15 blocks after the real crossing swap
+([`results/price-of-a-second.md`](results/price-of-a-second.md), `python analysis/price_of_a_second.py`):
+
+| $100k stop, filled | Lost / gained / same vs 1 block | Average miss, either way | p95 (worse) | Worst |
+|---|---|---|---|---|
+| +3 blocks, 6 s (legacy Reactive average) | 69 / 59 / 111 | $295 | $649 | **$10,192** |
+| +8 blocks, 16 s (a slow bot) | 99 / 93 / 47 | $991 | $1,351 | $6,430 |
+| +15 blocks, 30 s (a person with an alert) | 107 / 108 / 24 | **$1,284** | $2,531 | $7,462 |
+
+**What this says, plainly:** within seconds a crash bounces about as often as it falls further, so **waiting is a coin
+flip on average, not a sure loss**, and we won't claim otherwise. What waiting costs is control: every block widens
+the range of prices your stop can land at, and the bad tail is large. A stop is insurance against that tail, and
+Insomniac fills it in the next block, at the price that crossed your line. (On mainnet a fast keeper bot also lands
+in the next block; the difference there is that Insomniac needs no bot.)
 
 Method, every action and both position sizes: [`results/crash-replay.md`](results/crash-replay.md)
 (`node analysis/fetch_crash_swaps.mjs && python analysis/replay_crash.py`; `node verify.mjs` re-asks the Quoter).
@@ -396,7 +416,7 @@ Every tx for each run: [`deployments/tx-proofs.md`](deployments/tx-proofs.md).
 | Bounded gas | ≤ 25 rules per pool per shard, ≤ 2 callbacks per swap or cron tick (v6), ≤ 25 queued retries; the re-centre's gas is asserted to fit its callback budget | Tests |
 | Timers use time, not blocks | `block.timestamp` for every window and timeout (Base produces a block every 200 ms) | Code |
 
-**Tests and static analysis:** 132 Foundry tests including random-order invariant fuzzing, **34/34 mutants killed** (on v5)
+**Tests and static analysis:** 140 Foundry tests including random-order invariant fuzzing, **34/34 mutants killed** (on v5)
 ([`results/mutants.md`](results/mutants.md)), **93% line / 75% branch coverage**
 ([`results/coverage.md`](results/coverage.md)), run in CI on every push. Slither reports 73 results, none exploitable;
 each is triaged in [`results/slither-triage.md`](results/slither-triage.md).

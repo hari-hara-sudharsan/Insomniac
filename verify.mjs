@@ -347,6 +347,12 @@ async function verifyReplay() {
   );
   const QUOTER = res.source.quoter;
   const USDC = "833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+  let quoterCode;
+  try {
+    quoterCode = await rpc(8453, "eth_getCode", [QUOTER, "latest"]);
+  } catch (e) {
+    return record(g, "Quoter answers match the cache", "SKIP", e.message);
+  }
   // Re-ask a deterministic sample of every cached quote (all of them unless --quick), at its block.
   const keys = Object.keys(quotes).sort();
   const sample = QUICK ? keys.filter((_, i) => i % Math.ceil(keys.length / 12) === 0) : keys;
@@ -357,7 +363,9 @@ async function verifyReplay() {
     const [block, z, amt] = k.split(":");
     const data = "0xaa9d21cb" + pad(0x20) + pad(0) + USDC.padStart(64, "0") + pad(500) + pad(10) + pad(0) + pad(z) + pad(amt) + pad(0x100) + pad(0);
     try {
-      const out = await rpc(8453, "eth_call", [{ to: QUOTER, data }, "0x" + Number(block).toString(16)]);
+      // Same state override as the replay: the Quoter's own deployed code at its own address (it was deployed
+      // after the pool existed, so early blocks have no code there).
+      const out = await rpc(8453, "eth_call", [{ to: QUOTER, data }, "0x" + Number(block).toString(16), { [QUOTER]: { code: quoterCode } }]);
       if (BigInt(out.slice(0, 66)) === BigInt(quotes[k])) ok++;
       else bad.push(k);
     } catch {
@@ -382,6 +390,13 @@ async function verifyReplay() {
   const run = res.runs.find((r) => r.size === 100000);
   const stop = run.stops.find((s) => s.dropBps === 300 && s.latency === 1.4);
   const kept = Math.round(stop.proceedsUsd - run.held.atLow);
+  if (existsSync(join(ROOT, "results/price-of-a-second.json"))) {
+    const ps = json("results/price-of-a-second.json").summary["100000"]["15"];
+    const m = Math.round(ps.meanAbs);
+    const c3 = claim(/a stop lands \*\*±\$([\d,]+) per \$100k\*\*/);
+    check("README numbers", `price of a second: ±$${m.toLocaleString("en-US")} average miss at 30 s on $100k`,
+      c3 && Number(c3[0].replace(/,/g, "")) === m, c3 ? `README: ±$${c3[0]}` : "claim not found");
+  }
   if (existsSync(join(ROOT, "results/vault-days.json"))) {
     const vd = json("results/vault-days.json").summary.find((x) => x.size === 10000);
     const t = Math.round(vd.guardTotal);

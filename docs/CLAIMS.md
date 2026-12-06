@@ -97,6 +97,7 @@ A claim that is missing or disagrees is a FAIL; an unreachable RPC is a SKIP, ne
 | Every trade we model is priced by Uniswap's V4Quoter at the block it would land in | cmd | `python analysis/replay_crash.py`; `node verify.mjs` re-asks the Quoter for every cached answer |
 | Headline numbers | cmd | [`results/crash-replay.md`](../results/crash-replay.md) |
 | Our real contracts, on a Base mainnet fork with the crash's real Swap logs, get exactly the replay's numbers ($95,896.02; $9,477.16 vs $9,248.68) and refuse the $100k −5% sale | test (Base mainnet fork) | `InsomniacBaseCrashFork` (3 tests) |
+| Across 239 stops on the 6 worst crash days (rule fixed in advance), waiting is a coin flip on average but the miss grows with each block ($1,284 average either way at 30 s on $100k; worst $10,192) | cmd | `python analysis/price_of_a_second.py` → [`results/price-of-a-second.md`](../results/price-of-a-second.md) |
 | Native-ETH pools: deposits held as WETH (never in the callback-gas balance); ETH payouts fall back to WETH | test | `test_native_*` (5 tests) |
 | On 8 ordinary days (fixed in advance) the range guard and vault keep a ±3% LP in range 100% of the time and end about level with a passive LP (+$16 total at $10k, −$53 at $100k) | cmd | `python analysis/replay_days.py` → [`results/vault-days.md`](../results/vault-days.md) |
 

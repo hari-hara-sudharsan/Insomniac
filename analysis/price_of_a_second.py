@@ -89,7 +89,7 @@ def pct(xs, p):
 
 def main():
     by_range, by_fall = ranked_days()
-    with ThreadPoolExecutor(max_workers=3) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         try:
             days = list(ex.map(run_day, DAYS))
         finally:
@@ -103,7 +103,11 @@ def main():
             costs = [st["sizes"][s]["1"] - st["sizes"][s][str(d)] for day in days for st in day["stops"]]
             summary[s][str(d)] = {
                 "n": len(costs), "mean": statistics.fmean(costs), "median": pct(costs, 0.5), "p90": pct(costs, 0.9),
-                "worst": max(costs), "total": sum(costs), "shareWorse": sum(c > 0 for c in costs) / len(costs),
+                "worst": max(costs), "best": min(costs), "total": sum(costs),
+                "shareWorse": sum(c > 0 for c in costs) / len(costs),
+                "lost": sum(c > 0.5 for c in costs), "gained": sum(c < -0.5 for c in costs),
+                "p10": pct(costs, 0.1), "p95": pct(costs, 0.95), "stdev": statistics.pstdev(costs),
+                "meanAbs": statistics.fmean(abs(c) for c in costs),
             }
     OUT_JSON.write_text(json.dumps({"days": days, "summary": summary, "delays": DELAYS, "stepBps": STEP_BPS}, indent=1))
 
@@ -136,21 +140,30 @@ def main():
         s = str(int(size))
         n = summary[s]["3"]["n"]
         md += ["", f"## What waiting cost, {money(size)} of ETH per stop ({n} stops)", "",
-               "Cost = proceeds if filled 1 block after the crossing swap minus proceeds if filled later. Positive = waiting lost money.", "",
-               "| Filled | Mean cost | Median | p90 | Worst | Total over all stops | Stops where waiting lost |",
-               "|---|---|---|---|---|---|---|"]
+               "Cost = proceeds if filled 1 block after the crossing swap minus proceeds if filled later. Positive = waiting"
+               " lost money; negative = waiting happened to do better.", "",
+               "| Filled | Lost / gained / same | Average miss, either way | Std dev | p10 (better) | p90 / p95 (worse) | Worst | Mean (net) |",
+               "|---|---|---|---|---|---|---|---|"]
         for d in DELAYS[1:]:
             x = summary[s][str(d)]
-            md.append(f"| {LABEL[d]} | {money(x['mean'])} | {money(x['median'])} | {money(x['p90'])} | {money(x['worst'])} |"
-                      f" {money(x['total'])} | {x['shareWorse'] * 100:.0f}% |")
+            md.append(f"| {LABEL[d]} | {x['lost']} / {x['gained']} / {n - x['lost'] - x['gained']} | {money(x['meanAbs'])} |"
+                      f" {money(x['stdev'])} | {money(x['p10'])} | {money(x['p90'])} / {money(x['p95'])} | {money(x['worst'])} |"
+                      f" {money(x['mean'])} |")
     md += [
         "",
         "## Reading it",
         "",
+        "- **Waiting is a coin flip, not a sure loss.** At every delay about as many stops did better by waiting as did"
+        " worse, and the net mean is close to zero: within seconds a crash bounces about as often as it falls further."
+        " Anyone who tells you every second of delay costs money on average is not looking at fills.",
+        "- **What waiting costs is control.** At +1 block you get the price that crossed your line. Every extra block"
+        " widens the range you can land in: the average miss and the standard deviation grow with the delay, and the bad"
+        " tail (p90, p95, worst) is where real money goes: a stop is insurance against the bad tail.",
         "- +1 block is where Insomniac lands, and also where a fast keeper bot lands on Base mainnet's 2 s blocks: on mainnet"
         " the two tie, and the comparison here is with slower executors (legacy Reactive, slow bots, people).",
-        "- The median second is cheap; crashes are not. The cost is concentrated in the stops that trigger while liquidity is"
-        " leaving the pool, which is why the mean and p90 sit far above the median.",
+        "- The V4Quoter was deployed on Base after this pool existed: on 3 Feb and 3 Mar 2025 its address had no code. For"
+        " those blocks the call carries a state override that puts the Quoter's own deployed bytecode at its own address"
+        " (same code, same immutables) and runs it against that block's real pool state. `verify.mjs` re-asks the same way.",
         "- No slippage cap: these are what the market paid. Insomniac's contract would refuse a fill more than its cap below"
         " spot and retry, rather than sell.",
         "",

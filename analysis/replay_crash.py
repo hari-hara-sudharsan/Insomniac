@@ -151,6 +151,15 @@ class Quoter:
         self.asked = 0
         self.lock = threading.Lock()
 
+    def code(self):
+        with self.lock:
+            if getattr(self, "_code", None) is None:
+                req = urllib.request.Request(RPCS[1], json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_getCode",
+                    "params": [QUOTER, "latest"]}).encode(), {"content-type": "application/json", "user-agent": "insomniac-replay"})
+                self._code = json.loads(urllib.request.urlopen(req, timeout=30).read())["result"]
+                assert len(self._code) > 1000, "V4Quoter code not found"
+            return self._code
+
     def save(self):
         with self.lock:
             QUOTES.write_text(json.dumps(self.cache, indent=0, sort_keys=True))
@@ -166,8 +175,11 @@ class Quoter:
             w = lambda v: format(v, "064x")
             data = ("0xaa9d21cb" + w(0x20) + w(0) + USDC.rjust(64, "0") + w(500) + w(10) + w(0)
                     + w(int(zero_for_one)) + w(amount_in) + w(0x100) + w(0))
+            # The V4Quoter was deployed after the pool existed (it has no code on 3 Feb / 3 Mar 2025). A state
+            # override puts its exact deployed bytecode at its own address for the call: same code, same
+            # immutables, run against that block's real pool state. Harmless when the code is already there.
             body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_call",
-                               "params": [{"to": QUOTER, "data": data}, hex(block)]}).encode()
+                               "params": [{"to": QUOTER, "data": data}, hex(block), {QUOTER: {"code": self.code()}}]}).encode()
             for attempt in range(12):
                 try:
                     req = urllib.request.Request(RPCS[attempt % len(RPCS)], body, {"content-type": "application/json", "user-agent": "insomniac-replay"})
