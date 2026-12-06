@@ -1,4 +1,4 @@
-// Keeper-bot baseline: the same stop-loss Parallax runs, but executed by a classic off-chain bot.
+// Keeper-bot baseline: the same stop-loss Insomniac runs, but executed by a classic off-chain bot.
 //
 //   CHAIN=base node keeper.mjs 20        (or: CHAIN=base ./tw.sh keeper 20)
 //
@@ -28,7 +28,7 @@ const CHAINS = {
 };
 const POLL_MS = Number(process.env.KEEPER_POLL_MS || 250);
 const MOVE_TICKS = 50;
-const SELL_WETH = parseUnits("0.05", 18); // same size Parallax sells in bench.mjs
+const SELL_WETH = parseUnits("0.05", 18); // same size Insomniac sells in bench.mjs
 const PUSH_WETH = parseUnits("2", 18); //    same crossing swap as bench.mjs
 const PUSH_USDC = parseUnits("6000", 6); //   recovery swap between rounds
 const MIN_SQRT = 4295128739n + 1n;

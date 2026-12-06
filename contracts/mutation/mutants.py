@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mutation testing for Parallax's guards: break one check at a time, the test suite must fail.
+"""Mutation testing for Insomniac's guards: break one check at a time, the test suite must fail.
 
     python contracts/mutation/mutants.py            # all mutants  (or: ./tw.sh mutants)
     python contracts/mutation/mutants.py 3 7        # only mutants #3 and #7
@@ -18,15 +18,15 @@ from pathlib import Path
 
 CONTRACTS = Path(__file__).resolve().parent.parent
 ROOT = CONTRACTS.parent
-EXEC = "src/ParallaxExecutor.sol"
-REACT = "src/ParallaxReactive.sol"
+EXEC = "src/InsomniacExecutor.sol"
+REACT = "src/InsomniacReactive.sol"
 OPS = "src/base/V4LiquidityOps.sol"
-VAULT = "src/ParallaxVault.sol"
-BRAIN = "src/ParallaxVaultReactive.sol"
+VAULT = "src/InsomniacVault.sol"
+BRAIN = "src/InsomniacVaultReactive.sol"
 
 # (file, original text, mutated text, what the mutant breaks)
 MUTANTS = [
-    # ── ParallaxExecutor: who may call, and what it re-checks ──
+    # ── InsomniacExecutor: who may call, and what it re-checks ──
     (EXEC, "external override nonReentrant onlyServiceProvider onlyCallbackSender(reactiveSender) {",
      "external override nonReentrant onlyCallbackSender(reactiveSender) {", "execute: drop the Callback Proxy check"),
     (EXEC, "external override nonReentrant onlyServiceProvider onlyCallbackSender(reactiveSender) {",
@@ -46,7 +46,7 @@ MUTANTS = [
      "rule creation: no slippage cap"),
     (OPS, "        if (amountOut < minOut) revert SlippageExceeded(amountOut, minOut);", "",
      "swap: no minimum-output check"),
-    # ── ParallaxReactive: what it decides on Lasna ──
+    # ── InsomniacReactive: what it decides on Lasna ──
     (REACT, "function react(LogRecord memory log_) external onlySystem {", "function react(LogRecord memory log_) external {",
      "react: callable by anyone, not only the system contract"),
     (REACT, "        if (log_.contractAddress != cfg.executor) return;", "",
@@ -85,7 +85,7 @@ MUTANTS = [
      "panic: no per-call bound (gas could exceed the callback limit)"),
     (EXEC, "            if (!ok) ERC20(_inputToken(key, r.zeroForOne)).safeTransfer(r.owner, r.amountIn);", "",
      "panic: a failed sale keeps the deposit instead of refunding it"),
-    ("src/ParallaxTryout.sol", "        if (armedBy[ruleId] != msg.sender) revert NotYours(ruleId);", "",
+    ("src/InsomniacTryout.sol", "        if (armedBy[ruleId] != msg.sender) revert NotYours(ruleId);", "",
      "tryout: anyone can crash someone else's stop"),
     (VAULT, "            if (s1 < shares) shares = s1;", "            if (s1 > shares) shares = s1;",
      "vault: shares from the plentiful side (sandwich / over-mint)"),

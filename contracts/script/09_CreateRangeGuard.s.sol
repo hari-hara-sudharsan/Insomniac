@@ -3,7 +3,7 @@ pragma solidity ^0.8.29;
 
 import {console2} from "forge-std/Script.sol";
 import {DemoBase} from "./DemoBase.s.sol";
-import {ParallaxExecutor} from "../src/ParallaxExecutor.sol";
+import {InsomniacExecutor} from "../src/InsomniacExecutor.sol";
 import {PoolMath} from "../src/libraries/PoolMath.sol";
 import {PoolKey} from "@uniswap/v4-core/src/types/PoolKey.sol";
 import {PoolIdLibrary} from "@uniswap/v4-core/src/types/PoolId.sol";
@@ -16,7 +16,7 @@ import {IERC20} from "forge-std/interfaces/IERC20.sol";
 import {IERC721} from "forge-std/interfaces/IERC721.sol";
 
 /// @notice Demo: mint a NARROW LP position around the current price (±RG_WIDTH_TICKS, default 600 ≈ ±6%)
-///         and hand it to Parallax as a RANGE_GUARD. When the price leaves the range, the position's
+///         and hand it to Insomniac as a RANGE_GUARD. When the price leaves the range, the position's
 ///         liquidity + fees are withdrawn back to you automatically.
 ///         To guard an existing position instead, set RG_POSITION_ID.
 ///      RG_RECENTER=true re-opens the liquidity centred on the new price instead of withdrawing it.
@@ -27,7 +27,7 @@ contract CreateRangeGuard is DemoBase {
 
     function run() external {
         (uint256 pk, address me) = _deployer();
-        ParallaxExecutor executor = ParallaxExecutor(payable(_readAddress("parallaxExecutor")));
+        InsomniacExecutor executor = InsomniacExecutor(payable(_readAddress("insomniacExecutor")));
         IPositionManager posm = IPositionManager(_addrs().positionManager);
         uint256 positionId = vm.envOr("RG_POSITION_ID", uint256(0));
 

@@ -58,7 +58,7 @@ const stateViewAbi = parseAbi(["function getSlot0(bytes32 poolId) view returns (
 const key = process.env.PRIVATE_KEY ?? readFileSync(join(ROOT, ".env"), "utf8").match(/^PRIVATE_KEY=(0x[0-9a-fA-F]{64})\s*$/m)?.[1];
 const account = privateKeyToAccount(key);
 const transport = (url) => http(url, { retryCount: 6, retryDelay: 800, timeout: 20_000 });
-const reactive = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8")).parallaxReactive;
+const reactive = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8")).insomniacReactive;
 const lpub = createPublicClient({ chain: lasna, transport: transport(LASNA_RPC) });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(what, fn) {
@@ -87,7 +87,7 @@ function side(name) {
     if (rc.status !== "success") throw new Error(`reverted: ${hash}`);
     return rc;
   };
-  return { name, C, pub, executor: dep.parallaxExecutor, weth, wethIs0, poolKey, poolId: dep.poolId, send };
+  return { name, C, pub, executor: dep.insomniacExecutor, weth, wethIs0, poolKey, poolId: dep.poolId, send };
 }
 
 async function armStop(s) {
@@ -103,45 +103,69 @@ async function armStop(s) {
   return { ruleId: ev.args.ruleId, createTx: rc.transactionHash };
 }
 
-const fromName = process.env.FROM || "base";
-const toName = fromName === "base" ? "unichain" : "base";
-const from = side(fromName);
-const to = side(toName);
-console.log(`Panic Exit · from ${from.C.chain.name} → ${to.C.chain.name} · reactive ${reactive}`);
+// N runs (default 1), alternating direction unless FROM is set. All runs go to ONE results/panic-<date>.json.
+const RUNS = Number(process.argv[2] || 1);
+const sides = { base: side("base"), unichain: side("unichain") };
+const outFile = join(ROOT, "results", `panic-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`);
+const all = [];
 
-const [a, b] = await Promise.all([armStop(from), armStop(to)]);
-console.log(`armed rule ${a.ruleId} on ${from.name}, rule ${b.ruleId} on ${to.name}; both mirrored on Lasna`);
+async function runOnce(round, fromName) {
+  const toName = fromName === "base" ? "unichain" : "base";
+  const from = sides[fromName];
+  const to = sides[toName];
+  console.log(`
+#${round} Panic Exit · from ${from.C.chain.name} → ${to.C.chain.name} · reactive ${reactive}`);
 
-const lasnaFrom = await lpub.getBlockNumber();
-const toFrom = await to.pub.getBlockNumber();
-const tSend = Date.now();
-const panicRc = await from.send({ address: from.executor, abi: executorAbi, functionName: "panic", args: [] });
-const [req] = parseEventLogs({ abi: executorAbi, eventName: "PanicRequested", logs: panicRc.logs });
-const fromStatus = (await from.pub.readContract({ address: from.executor, abi: executorAbi, functionName: "getRule", args: [a.ruleId] })).status;
-console.log(`panic() on ${from.name}: closed ${req.args.closed} in the same tx (rule ${a.ruleId} status ${fromStatus}) ${from.C.explorer}${panicRc.transactionHash}`);
+  const [a, b] = await Promise.all([armStop(from), armStop(to)]);
+  console.log(`armed rule ${a.ruleId} on ${from.name}, rule ${b.ruleId} on ${to.name}; both mirrored on Lasna`);
 
-const executed = await until(`PanicExecuted on ${to.name}`, async () => {
-  const logs = await to.pub.getContractEvents({ address: to.executor, abi: executorAbi, eventName: "PanicExecuted", args: { owner: account.address }, fromBlock: toFrom });
-  return logs[0];
-});
-const tSeen = Date.now();
-const relayed = await lpub.getContractEvents({ address: reactive, abi: reactiveAbi, eventName: "PanicRelayed", args: { owner: account.address }, fromBlock: lasnaFrom });
-const toStatus = (await to.pub.readContract({ address: to.executor, abi: executorAbi, functionName: "getRule", args: [b.ruleId] })).status;
-const [panicBlock, execBlock] = await Promise.all([
-  from.pub.getBlock({ blockNumber: panicRc.blockNumber }), to.pub.getBlock({ blockNumber: executed.blockNumber }),
-]);
-const out = {
-  ranAt: new Date().toISOString(), from: fromName, to: toName, reactive,
-  armed: { [fromName]: { ruleId: Number(a.ruleId), tx: a.createTx }, [toName]: { ruleId: Number(b.ruleId), tx: b.createTx } },
-  panicTx: panicRc.transactionHash, closedHere: Number(req.args.closed), fromRuleStatus: fromStatus,
-  reactiveTx: relayed[0]?.transactionHash, remoteTx: executed.transactionHash, closedThere: Number(executed.args.closed),
-  toRuleStatus: toStatus,
-  crossChainSecondsByTimestamp: Number(execBlock.timestamp) - Number(panicBlock.timestamp),
-  wallClockMs: tSeen - tSend,
-};
-out.ok = fromStatus === 2 && toStatus === 2 && out.closedThere >= 1; // 2 = EXECUTED
-console.log(`Lasna relayed https://lasna.reactscan.net/tx/${out.reactiveTx}`);
-console.log(`${to.name} closed ${out.closedThere} rule(s) (rule ${b.ruleId} status ${toStatus}) ${to.C.explorer}${out.remoteTx}`);
-console.log(`cross-chain leg: ${out.crossChainSecondsByTimestamp} s by block timestamps, ${(out.wallClockMs / 1000).toFixed(1)} s wall clock`);
-writeFileSync(join(ROOT, "results", `panic-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`), JSON.stringify(out, null, 2));
-console.log(out.ok ? "OK: both chains closed" : "NOT OK");
+  const lasnaFrom = await lpub.getBlockNumber();
+  const toFrom = await to.pub.getBlockNumber();
+  const tSend = Date.now();
+  const panicRc = await from.send({ address: from.executor, abi: executorAbi, functionName: "panic", args: [] });
+  const [req] = parseEventLogs({ abi: executorAbi, eventName: "PanicRequested", logs: panicRc.logs });
+  const fromStatus = (await from.pub.readContract({ address: from.executor, abi: executorAbi, functionName: "getRule", args: [a.ruleId] })).status;
+  console.log(`panic() on ${from.name}: closed ${req.args.closed} in the same tx (rule ${a.ruleId} status ${fromStatus}) ${from.C.explorer}${panicRc.transactionHash}`);
+
+  const executed = await until(`PanicExecuted on ${to.name}`, async () => {
+    const logs = await to.pub.getContractEvents({ address: to.executor, abi: executorAbi, eventName: "PanicExecuted", args: { owner: account.address }, fromBlock: toFrom });
+    return logs[0];
+  });
+  const tSeen = Date.now();
+  const relayed = await lpub.getContractEvents({ address: reactive, abi: reactiveAbi, eventName: "PanicRelayed", args: { owner: account.address }, fromBlock: lasnaFrom });
+  const toStatus = (await to.pub.readContract({ address: to.executor, abi: executorAbi, functionName: "getRule", args: [b.ruleId] })).status;
+  const [panicBlock, execBlock] = await Promise.all([
+    from.pub.getBlock({ blockNumber: panicRc.blockNumber }), to.pub.getBlock({ blockNumber: executed.blockNumber }),
+  ]);
+  const out = {
+    round, ranAt: new Date().toISOString(), from: fromName, to: toName, reactive,
+    armed: { [fromName]: { ruleId: Number(a.ruleId), tx: a.createTx }, [toName]: { ruleId: Number(b.ruleId), tx: b.createTx } },
+    panicTx: panicRc.transactionHash, closedHere: Number(req.args.closed), fromRuleStatus: fromStatus,
+    reactiveTx: relayed[0]?.transactionHash, remoteTx: executed.transactionHash, closedThere: Number(executed.args.closed),
+    toRuleStatus: toStatus,
+    crossChainSecondsByTimestamp: Number(execBlock.timestamp) - Number(panicBlock.timestamp),
+    wallClockMs: tSeen - tSend,
+  };
+  out.ok = fromStatus === 2 && toStatus === 2 && out.closedThere >= 1; // 2 = EXECUTED
+  console.log(`Lasna relayed https://lasna.reactscan.net/tx/${out.reactiveTx}`);
+  console.log(`${to.name} closed ${out.closedThere} rule(s) (rule ${b.ruleId} status ${toStatus}) ${to.C.explorer}${out.remoteTx}`);
+  console.log(`cross-chain leg: ${out.crossChainSecondsByTimestamp} s by block timestamps, ${(out.wallClockMs / 1000).toFixed(1)} s wall clock`);
+  return out;
+}
+
+for (let i = 1; i <= RUNS; i++) {
+  const fromName = process.env.FROM || (i % 2 ? "base" : "unichain");
+  let out;
+  try {
+    out = await runOnce(i, fromName);
+  } catch (e) {
+    out = { round: i, ranAt: new Date().toISOString(), from: fromName, ok: false, error: String(e.message || e) };
+    console.log(`#${i} failed: ${out.error}`);
+  }
+  all.push(out);
+  writeFileSync(outFile, JSON.stringify(RUNS === 1 ? all[0] : all, null, 2));
+  await sleep(3000);
+}
+const okRuns = all.filter((r) => r.ok).map((r) => r.crossChainSecondsByTimestamp).sort((x, y) => x - y);
+console.log(`
+${okRuns.length}/${all.length} runs closed both chains; cross-chain median ${okRuns[Math.ceil(okRuns.length / 2) - 1]} s`);

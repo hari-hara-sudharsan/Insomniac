@@ -5,11 +5,11 @@ import {AbstractReactive} from "reactive-lib-omni/base/AbstractReactive.sol";
 import {IReactive} from "reactive-lib-omni/interfaces/IReactive.sol";
 import {ISystemContract} from "reactive-lib-omni/interfaces/ISystemContract.sol";
 
-import {ParallaxVault} from "./ParallaxVault.sol";
+import {InsomniacVault} from "./InsomniacVault.sol";
 import {TwoStepOwnable} from "./base/TwoStepOwnable.sol";
 
-/// @title ParallaxVaultReactive
-/// @notice The brain of ParallaxVault, running on Reactive Network. It watches every Swap in the vault's
+/// @title InsomniacVaultReactive
+/// @notice The brain of InsomniacVault, running on Reactive Network. It watches every Swap in the vault's
 ///         pool and keeps a short tick history (timestamp-based window). On each swap it decides:
 ///         • crash in progress (the tick moved ≥ BREAKER_TICKS inside WINDOW_SECONDS, and is that far from
 ///           where liquidity was deployed) → `evacuate` (pull liquidity out before it is all sold into);
@@ -18,7 +18,7 @@ import {TwoStepOwnable} from "./base/TwoStepOwnable.sol";
 ///         It mirrors the vault's state from its events, so it never fires the same action twice while a
 ///         callback is in flight. The vault re-checks every condition on-chain.
 /// @dev Never reverts inside `react()` to filter (reverts are billed). Gas is bounded: 8 observations.
-contract ParallaxVaultReactive is AbstractReactive, TwoStepOwnable {
+contract InsomniacVaultReactive is AbstractReactive, TwoStepOwnable {
     error AlreadyConfigured();
     error ZeroAddress();
 
@@ -33,7 +33,7 @@ contract ParallaxVaultReactive is AbstractReactive, TwoStepOwnable {
     event VaultMirrored(uint8 mode, int24 tickLower, int24 tickUpper, int24 anchorTick);
 
     // ── Topics ──────────────────────────────────────────────────────────────
-    /// @dev Uniswap v4 PoolManager Swap (verified: 0x40e9cecb…d7112f, same constant as ParallaxReactive).
+    /// @dev Uniswap v4 PoolManager Swap (verified: 0x40e9cecb…d7112f, same constant as InsomniacReactive).
     uint256 public constant SWAP_TOPIC0 =
         uint256(keccak256("Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)"));
     /// @dev Vault events (enums/uint8 encode as uint8). Unit tests assert these equal the event selectors.
@@ -150,14 +150,14 @@ contract ParallaxVaultReactive is AbstractReactive, TwoStepOwnable {
         if (!fire) return;
 
         pendingSince = uint64(block.timestamp);
-        bytes4 sel = action == uint8(ParallaxVault.Action.EVACUATE)
-            ? ParallaxVault.evacuate.selector
-            : action == uint8(ParallaxVault.Action.REBALANCE) ? ParallaxVault.rebalance.selector : ParallaxVault.reenter.selector;
+        bytes4 sel = action == uint8(InsomniacVault.Action.EVACUATE)
+            ? InsomniacVault.evacuate.selector
+            : action == uint8(InsomniacVault.Action.REBALANCE) ? InsomniacVault.rebalance.selector : InsomniacVault.reenter.selector;
         SYSTEM.requestCallbackV_1_0(
             ISystemContract.CallbackConfiguration_V_1_0({
                 chainId: ORIGIN_CHAIN_ID,
                 recipient: vault,
-                gasLimit: action == uint8(ParallaxVault.Action.EVACUATE) ? EVACUATE_GAS_LIMIT : MOVE_GAS_LIMIT,
+                gasLimit: action == uint8(InsomniacVault.Action.EVACUATE) ? EVACUATE_GAS_LIMIT : MOVE_GAS_LIMIT,
                 // First argument is a placeholder the network overwrites with this contract's address.
                 payload: abi.encodeWithSelector(sel, address(0), tick)
             })
@@ -170,12 +170,12 @@ contract ParallaxVaultReactive is AbstractReactive, TwoStepOwnable {
     function decide(int24 tick, int24 move, uint256 nowTs) public view returns (uint8 action, bool fire) {
         if (mode == Mode.POSITIONED) {
             int24 fromAnchor = tick > anchorTick ? tick - anchorTick : anchorTick - tick;
-            if (move >= BREAKER_TICKS && fromAnchor >= BREAKER_TICKS) return (uint8(ParallaxVault.Action.EVACUATE), true);
-            if (tick < tickLower || tick >= tickUpper) return (uint8(ParallaxVault.Action.REBALANCE), true);
+            if (move >= BREAKER_TICKS && fromAnchor >= BREAKER_TICKS) return (uint8(InsomniacVault.Action.EVACUATE), true);
+            if (tick < tickLower || tick >= tickUpper) return (uint8(InsomniacVault.Action.REBALANCE), true);
             return (0, false);
         }
         if (mode == Mode.EVACUATED && nowTs >= evacuatedAt + CALM_SECONDS && move < BREAKER_TICKS) {
-            return (uint8(ParallaxVault.Action.REENTER), true);
+            return (uint8(InsomniacVault.Action.REENTER), true);
         }
         return (0, false);
     }

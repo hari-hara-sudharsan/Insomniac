@@ -22,17 +22,17 @@ import {ReentrancyGuard} from "solmate/src/utils/ReentrancyGuard.sol";
 
 import {V4LiquidityOps} from "./base/V4LiquidityOps.sol";
 
-/// @title ParallaxVault
+/// @title InsomniacVault
 /// @notice A keeperless managed LP vault on one Uniswap v4 pool. Depositors receive `pxLP` shares; the vault
-///         keeps a single concentrated position and ParallaxVaultReactive (on Reactive Network) manages it:
+///         keeps a single concentrated position and InsomniacVaultReactive (on Reactive Network) manages it:
 ///         • rebalance: the price left the range → re-open the same width centred on the price;
 ///         • evacuate:  the price is moving fast (a crash in progress) → pull all liquidity out at once;
 ///         • reenter:   the market has been calm for a while → re-open centred on the new price.
-///         Every callback is re-validated here against the live pool, exactly like ParallaxExecutor.
+///         Every callback is re-validated here against the live pool, exactly like InsomniacExecutor.
 /// @dev Callback gas is billed to this contract in native ETH by the Callback Proxy, so keep it funded.
 ///      Uncollected position fees are not counted in share value until they are collected (on every
 ///      rebalance / evacuation / withdrawal), which is conservative for depositors.
-contract ParallaxVault is AbstractCallback, V4LiquidityOps, ERC20, ReentrancyGuard {
+contract InsomniacVault is AbstractCallback, V4LiquidityOps, ERC20, ReentrancyGuard {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
     using SafeTransferLib for ERC20;
@@ -64,7 +64,7 @@ contract ParallaxVault is AbstractCallback, V4LiquidityOps, ERC20, ReentrancyGua
     // ── Events ──────────────────────────────────────────────────────────────
     event Deposited(address indexed owner, uint256 amount0, uint256 amount1, uint256 shares);
     event Withdrawn(address indexed owner, uint256 shares, uint256 amount0, uint256 amount1);
-    /// @dev Topic watched by ParallaxVaultReactive: data = (positionId, tickLower, tickUpper, anchorTick, reason).
+    /// @dev Topic watched by InsomniacVaultReactive: data = (positionId, tickLower, tickUpper, anchorTick, reason).
     event VaultPositioned(uint256 positionId, int24 tickLower, int24 tickUpper, int24 anchorTick, uint8 reason);
     /// @dev data = (tick, amount0, amount1) pulled out of the position.
     event VaultEvacuated(int24 tick, uint256 amount0, uint256 amount1);
@@ -104,7 +104,7 @@ contract ParallaxVault is AbstractCallback, V4LiquidityOps, ERC20, ReentrancyGua
         payable
         AbstractCallback(callbackProxy_, reactive_)
         V4LiquidityOps(poolManager_, positionManager_)
-        ERC20("Parallax Vault LP", "pxLP", 18)
+        ERC20("Insomniac Vault LP", "pxLP", 18)
     {
         if (halfWidth_ < key_.tickSpacing || breakerTicks_ <= 0 || slippageBps_ > 2000) revert InvalidConfig();
         _key = key_;

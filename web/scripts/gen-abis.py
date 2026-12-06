@@ -11,13 +11,14 @@ import sys
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
 out = root / "contracts" / "out"
 targets = {
-    "parallaxExecutorAbi": "ParallaxExecutor.sol/ParallaxExecutor.json",
-    "parallaxReactiveAbi": "ParallaxReactive.sol/ParallaxReactive.json",
+    "insomniacExecutorAbi": "InsomniacExecutor.sol/InsomniacExecutor.json",
+    "insomniacReactiveAbi": "InsomniacReactive.sol/InsomniacReactive.json",
     "poolSwapTestAbi": "PoolSwapTest.sol/PoolSwapTest.json",
     "mockErc20Abi": "MockERC20.sol/MockERC20.json",
-    "parallaxVaultAbi": "ParallaxVault.sol/ParallaxVault.json",
-    "parallaxVaultReactiveAbi": "ParallaxVaultReactive.sol/ParallaxVaultReactive.json",
-    "parallaxTryoutAbi": "ParallaxTryout.sol/ParallaxTryout.json",
+    "insomniacVaultAbi": "InsomniacVault.sol/InsomniacVault.json",
+    "insomniacVaultReactiveAbi": "InsomniacVaultReactive.sol/InsomniacVaultReactive.json",
+    "insomniacTryoutAbi": "InsomniacTryout.sol/InsomniacTryout.json",
+    "insomniacRegistryAbi": "InsomniacRegistry.sol/InsomniacRegistry.json",
 }
 
 lines = ["// AUTO-GENERATED from Foundry artifacts by `./tw.sh abis`. Do not edit by hand.", ""]

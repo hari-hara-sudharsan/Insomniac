@@ -6,7 +6,7 @@ import { useAccount } from "wagmi";
 import { useBalances } from "@/hooks/useBalances";
 import { useTxFlow, type Step } from "@/hooks/useTxFlow";
 import { useVaultHistory, useVaultState, type VaultEvent } from "@/hooks/useVault";
-import { mockErc20Abi, parallaxVaultAbi } from "@/lib/abis";
+import { mockErc20Abi, insomniacVaultAbi } from "@/lib/abis";
 import { CHAINS, LINKS, USDC_DECIMALS, VAULT, WETH_DECIMALS, WETH_IS_CURRENCY0 } from "@/lib/deployment";
 import { fmtToken, tickToPrice } from "@/lib/price";
 import { AnimatedNumber, Button, Chip, Disclosure, Field, Panel, Stat, TxLink, cx, inputClass } from "./ui";
@@ -71,14 +71,14 @@ export function VaultPanel() {
     const steps: Step[] = [];
     if (w > 0n) steps.push({ label: "Approve mWETH", request: { address: chain.mockWETH, abi: mockErc20Abi, functionName: "approve", args: [VAULT.address, w], chainId: chain.chainId } });
     if (u > 0n) steps.push({ label: "Approve mUSDC", request: { address: chain.mockUSDC, abi: mockErc20Abi, functionName: "approve", args: [VAULT.address, u], chainId: chain.chainId } });
-    steps.push({ label: "Deposit", request: { address: VAULT.address, abi: parallaxVaultAbi, functionName: "deposit", args: [a0, a1], chainId: chain.chainId } });
+    steps.push({ label: "Deposit", request: { address: VAULT.address, abi: insomniacVaultAbi, functionName: "deposit", args: [a0, a1], chainId: chain.chainId } });
     await flow.run(steps);
     refetch();
   }
 
   async function withdrawAll() {
     if (!s?.myShares) return;
-    await flow.run([{ label: "Withdraw", request: { address: VAULT.address, abi: parallaxVaultAbi, functionName: "withdraw", args: [s.myShares], chainId: chain.chainId } }]);
+    await flow.run([{ label: "Withdraw", request: { address: VAULT.address, abi: insomniacVaultAbi, functionName: "withdraw", args: [s.myShares], chainId: chain.chainId } }]);
     refetch();
   }
 

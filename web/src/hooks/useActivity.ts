@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { toHex, type Address, type Hex } from "viem";
-import { parallaxExecutorAbi, parallaxReactiveAbi } from "@/lib/abis";
+import { insomniacExecutorAbi, insomniacReactiveAbi } from "@/lib/abis";
 import { chainClients, lasnaClient } from "@/lib/clients";
 import { CHAIN_LIST, REACTIVE, type ChainDeployment, type ChainKey } from "@/lib/deployment";
 import { PROOFS, storedExecution } from "@/lib/proofs";
@@ -59,14 +59,14 @@ const originHex = (x: bigint) => toHex(x, { size: 32 });
 
 async function loadRecords(chain: ChainDeployment) {
   const client = chainClients[chain.key];
-  const next = await client.readContract({ address: chain.executor, abi: parallaxExecutorAbi, functionName: "nextRuleId" });
+  const next = await client.readContract({ address: chain.executor, abi: insomniacExecutorAbi, functionName: "nextRuleId" });
   const open = Array.from({ length: Number(next) - 1 }, (_, i) => BigInt(i + 1)).filter((id) => !finalStatus.has(k(chain.key, id)));
   if (!open.length) return;
   const res = await client.multicall({
     allowFailure: false,
     contracts: open.flatMap((id) => [
-      { address: chain.executor, abi: parallaxExecutorAbi, functionName: "getRule" as const, args: [id] as const },
-      { address: chain.executor, abi: parallaxExecutorAbi, functionName: "executions" as const, args: [id] as const },
+      { address: chain.executor, abi: insomniacExecutorAbi, functionName: "getRule" as const, args: [id] as const },
+      { address: chain.executor, abi: insomniacExecutorAbi, functionName: "executions" as const, args: [id] as const },
     ]),
   });
   open.forEach((id, i) => {
@@ -99,7 +99,7 @@ async function enrich(chain: ChainDeployment, ruleId: bigint, rec: ExecRecord): 
   try {
     const [log] = await chainClients[chain.key].getContractEvents({
       address: chain.executor,
-      abi: parallaxExecutorAbi,
+      abi: insomniacExecutorAbi,
       eventName: "RuleExecuted",
       args: { ruleId },
       fromBlock: BigInt(rec.executedBlock),
@@ -165,7 +165,7 @@ async function findReactiveTx(chain: ChainDeployment, ruleId: bigint, t0: number
   const from = start > 60n ? start - 60n : 0n; // clocks differ slightly between chains
   const logs = await lasnaClient.getContractEvents({
     address: REACTIVE.address,
-    abi: parallaxReactiveAbi,
+    abi: insomniacReactiveAbi,
     eventName: "RuleTriggered",
     args: { chainId: BigInt(chain.chainId), ruleId },
     fromBlock: from,
@@ -259,7 +259,7 @@ async function loadReacting(): Promise<FeedItem[]> {
   const latest = await lasnaClient.getBlockNumber();
   const trig = await lasnaClient.getContractEvents({
     address: REACTIVE.address,
-    abi: parallaxReactiveAbi,
+    abi: insomniacReactiveAbi,
     eventName: "RuleTriggered",
     fromBlock: latest - LASNA_TAIL,
     toBlock: latest,

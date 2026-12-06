@@ -1,12 +1,12 @@
 /** ABIs used by the app. Insomniac + mocks are generated from the Foundry build (see ./generated). */
 export {
-  parallaxExecutorAbi,
-  parallaxReactiveAbi,
+  insomniacExecutorAbi,
+  insomniacReactiveAbi,
   poolSwapTestAbi,
   mockErc20Abi,
-  parallaxVaultAbi,
-  parallaxVaultReactiveAbi,
-  parallaxTryoutAbi,
+  insomniacVaultAbi,
+  insomniacVaultReactiveAbi,
+  insomniacTryoutAbi,
 } from "./generated/abis";
 
 /** Uniswap v4 StateView (lens over PoolManager storage). */

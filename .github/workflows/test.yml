@@ -1,5 +1,5 @@
 # Builds the contracts and runs every Foundry test on each push and pull request.
-# The fork tests (ParallaxFork.t.sol) read live Uniswap v4 on Unichain Sepolia over its public RPC; no keys needed.
+# The fork tests (InsomniacFork.t.sol) read live Uniswap v4 on Unichain Sepolia over its public RPC; no keys needed.
 name: Contracts
 
 on:

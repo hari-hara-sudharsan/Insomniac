@@ -3,12 +3,12 @@ pragma solidity ^0.8.29;
 
 import {Test} from "forge-std/Test.sol";
 import {IReactive} from "reactive-lib-omni/interfaces/IReactive.sol";
-import {ParallaxReactive} from "../src/ParallaxReactive.sol";
+import {InsomniacReactive} from "../src/InsomniacReactive.sol";
 import {RuleType, SkipReason, NO_LOWER, NO_UPPER} from "../src/libraries/RuleTypes.sol";
 import {MockSystemContract} from "./mocks/MockSystemContract.sol";
 
-/// @notice Drives ParallaxReactive with a random mix of rule events, swaps, time jumps and callbacks that arrive
-///         late, out of order, twice, or never. A small model of ParallaxExecutor answers each callback the way the
+/// @notice Drives InsomniacReactive with a random mix of rule events, swaps, time jumps and callbacks that arrive
+///         late, out of order, twice, or never. A small model of InsomniacExecutor answers each callback the way the
 ///         real one does (re-check the live tick, execute once, otherwise emit RuleSkipped).
 /// @dev Ordering model: logs from one origin chain (the executor's events and the pool's swaps) reach Lasna in
 ///      chain order, so they share one FIFO queue. Callbacks are separate destination transactions, so they are
@@ -23,7 +23,7 @@ contract ReactiveHandler is Test {
     uint8 constant EXECUTED = 2;
     uint8 constant CANCELLED = 3;
 
-    ParallaxReactive public immutable reactive;
+    InsomniacReactive public immutable reactive;
     MockSystemContract public immutable sys;
 
     // ── The executor's truth ──
@@ -52,7 +52,7 @@ contract ReactiveHandler is Test {
     uint256 public executedWhileNotTriggered;
     uint256 public calls;
 
-    constructor(ParallaxReactive reactive_, MockSystemContract sys_) {
+    constructor(InsomniacReactive reactive_, MockSystemContract sys_) {
         reactive = reactive_;
         sys = sys_;
     }
@@ -196,7 +196,7 @@ contract ReactiveHandler is Test {
         }
     }
 
-    /// @dev Mirrors ParallaxExecutor.execute: idempotent, re-checks the live tick, reports a miss as RuleSkipped.
+    /// @dev Mirrors InsomniacExecutor.execute: idempotent, re-checks the live tick, reports a miss as RuleSkipped.
     function _executorHandles(uint256 id) internal {
         ModelRule storage r = rules[id];
         if (r.status != ACTIVE) {
@@ -247,7 +247,7 @@ contract ReactiveHandler is Test {
     }
 }
 
-contract ParallaxReactiveInvariantTest is Test {
+contract InsomniacReactiveInvariantTest is Test {
     address constant SYSTEM = 0x8888888888888888888888888888888888888888;
     uint256 constant REACTIVE_IGNORE = 0xa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad;
     uint256 constant CHAIN = 1301;
@@ -255,7 +255,7 @@ contract ParallaxReactiveInvariantTest is Test {
     address constant EXECUTOR = address(0xE0E0);
     bytes32 constant POOL = keccak256("pool");
 
-    ParallaxReactive reactive;
+    InsomniacReactive reactive;
     MockSystemContract sys;
     ReactiveHandler handler;
 
@@ -263,7 +263,7 @@ contract ParallaxReactiveInvariantTest is Test {
         vm.etch(SYSTEM, address(new MockSystemContract()).code);
         sys = MockSystemContract(payable(SYSTEM));
         vm.warp(1_800_000_000);
-        reactive = new ParallaxReactive();
+        reactive = new InsomniacReactive();
         reactive.addChain(CHAIN, POOL_MANAGER, EXECUTOR);
         handler = new ReactiveHandler(reactive, sys);
         targetContract(address(handler));

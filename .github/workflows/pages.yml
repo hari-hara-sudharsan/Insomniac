@@ -1,4 +1,4 @@
-# Publishes the Parallax dashboard (web/) to GitHub Pages as a static site.
+# Publishes the Insomniac dashboard (web/) to GitHub Pages as a static site.
 # One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 name: Deploy dashboard to GitHub Pages
 

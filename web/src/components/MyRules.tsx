@@ -4,7 +4,7 @@ import { formatUnits } from "viem";
 import { useAccount } from "wagmi";
 import { useRules, type RuleView } from "@/hooks/useRules";
 import { useTxFlow } from "@/hooks/useTxFlow";
-import { parallaxExecutorAbi } from "@/lib/abis";
+import { insomniacExecutorAbi } from "@/lib/abis";
 import { LINKS, REACTIVE, WETH_DECIMALS } from "@/lib/deployment";
 import { useChain } from "@/hooks/useChain";
 import { boundsToPrices, fmtToken, fmtUsd, tickToPrice } from "@/lib/price";
@@ -69,7 +69,7 @@ export function MyRules() {
                     flow.run([
                       {
                         label: "Cancel",
-                        request: { address: chain.executor, abi: parallaxExecutorAbi, functionName: "cancelRule", args: [r.id], chainId: chain.chainId },
+                        request: { address: chain.executor, abi: insomniacExecutorAbi, functionName: "cancelRule", args: [r.id], chainId: chain.chainId },
                       },
                     ])
                   }
@@ -85,11 +85,11 @@ export function MyRules() {
       <p className="mt-4 text-[12px] text-faint">
         Rules live in{" "}
         <a className="underline decoration-control underline-offset-2 hover:text-muted" href={chain.explorerAddress(chain.executor)} target="_blank" rel="noreferrer">
-          ParallaxExecutor
+          InsomniacExecutor
         </a>{" "}
         and are mirrored by{" "}
         <a className="underline decoration-control underline-offset-2 hover:text-muted" href={LINKS.lasnaAddress(REACTIVE.address)} target="_blank" rel="noreferrer">
-          ParallaxReactive
+          InsomniacReactive
         </a>{" "}
         on Reactive Lasna.
       </p>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useAccount } from "wagmi";
 import { useChain } from "@/hooks/useChain";
 import { usePool } from "@/hooks/usePool";
-import { parallaxExecutorAbi } from "@/lib/abis";
+import { insomniacExecutorAbi } from "@/lib/abis";
 import { chainClients } from "@/lib/clients";
 import { boundsToPrices, fmtUsd, priceToTick } from "@/lib/price";
 import { Chip, Panel, Segmented } from "./ui";
@@ -31,13 +31,13 @@ export function WhatIfPanel() {
     refetchInterval: 10_000,
     queryFn: async (): Promise<Active[]> => {
       const client = chainClients[chain.key];
-      const next = await client.readContract({ address: chain.executor, abi: parallaxExecutorAbi, functionName: "nextRuleId" });
+      const next = await client.readContract({ address: chain.executor, abi: insomniacExecutorAbi, functionName: "nextRuleId" });
       const from = next > SCAN ? next - SCAN : 1n;
       const ids = Array.from({ length: Number(next - from) }, (_, i) => from + BigInt(i));
       if (!ids.length) return [];
       const got = await client.multicall({
         allowFailure: true,
-        contracts: ids.map((id) => ({ address: chain.executor, abi: parallaxExecutorAbi, functionName: "getRule" as const, args: [id] as const })),
+        contracts: ids.map((id) => ({ address: chain.executor, abi: insomniacExecutorAbi, functionName: "getRule" as const, args: [id] as const })),
       });
       return got.flatMap((g, i) =>
         g.status === "success" && g.result.status === 1

@@ -3,7 +3,7 @@
 //
 //   CHAIN=base node tryout.mjs        (or: CHAIN=base ./tw.sh tryout)
 //
-// The wallet only needs gas: ParallaxTryout mints the demo tokens itself. Writes results/tryout-<chain>-<date>.json.
+// The wallet only needs gas: InsomniacTryout mints the demo tokens itself. Writes results/tryout-<chain>-<date>.json.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -46,8 +46,8 @@ const key = process.env.PRIVATE_KEY ?? readFileSync(join(ROOT, ".env"), "utf8").
 if (!key) throw new Error("PRIVATE_KEY missing");
 const account = privateKeyToAccount(key);
 const dep = JSON.parse(readFileSync(join(ROOT, "contracts/deployments", `${C.chain.id}.json`), "utf8"));
-const reactive = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8")).parallaxReactive;
-const { parallaxTryout: tryout, parallaxExecutor: executor } = dep;
+const reactive = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8")).insomniacReactive;
+const { insomniacTryout: tryout, insomniacExecutor: executor } = dep;
 const transport = (url) => http(url, { retryCount: 6, retryDelay: 800, timeout: 20_000 });
 const pub = createPublicClient({ chain: C.chain, transport: transport(C.rpc) });
 const wallet = createWalletClient({ account, chain: C.chain, transport: transport(C.rpc) });

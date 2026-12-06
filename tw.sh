@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Parallax task runner. Works in Git Bash (Windows), macOS and Linux.
+# Insomniac task runner. Works in Git Bash (Windows), macOS and Linux.
 #   ./tw.sh help
 # The Makefile just forwards to this script, so `make <task>` == `./tw.sh <task>`.
 #
@@ -60,17 +60,18 @@ case "$cmd" in
   push-down)     PUSH_DIRECTION=down chain_script script/04_PushPrice.s.sol:PushPrice ;;
   push-up)       PUSH_DIRECTION=up   chain_script script/04_PushPrice.s.sol:PushPrice ;;
 
-  # ── Parallax deployment. Forced order: Reactive → Executor per chain → addChain per chain ──
+  # ── Insomniac deployment. Forced order: Reactive → Executor per chain → addChain per chain ──
   deploy-reactive)  lasna_script script/05_DeployReactive.s.sol:DeployReactive ;;
   deploy-executor)  chain_script script/06_DeployExecutor.s.sol:DeployExecutor ;;
   add-chain)        ADD_CHAIN_ID=$CID lasna_script script/07_AddChain.s.sol:AddChain ;;
-  deploy-parallax)  # one reactive on Lasna guarding BOTH chains
+  deploy-insomniac)  # one reactive on Lasna guarding BOTH chains
     "$0" deploy-reactive
     CHAIN=unichain "$0" deploy-executor && CHAIN=unichain "$0" add-chain
     CHAIN=base     "$0" deploy-executor && CHAIN=base     "$0" add-chain
     CHAIN=unichain "$0" debts; CHAIN=base "$0" debts ;;
   deploy-tryout)     chain_script script/15_DeployTryout.s.sol:DeployTryout ;;   # zero-setup judge path
-  # ── Parallax Vault (keeperless managed LP). Order: brain (Lasna) → vault (chain) → set-vault (Lasna) ──
+  deploy-registry)   chain_script script/16_DeployRegistry.s.sol:DeployRegistry ;;   # v6 shard registry (25 rules per pool per shard)
+  # ── Insomniac Vault (keeperless managed LP). Order: brain (Lasna) → vault (chain) → set-vault (Lasna) ──
   deploy-vault-reactive) VAULT_CHAIN_ID=$CID lasna_script script/11_DeployVaultReactive.s.sol:DeployVaultReactive ;;
   deploy-vault)          chain_script script/12_DeployVault.s.sol:DeployVault ;;
   set-vault)             lasna_script script/13_SetVault.s.sol:SetVault ;;
@@ -78,8 +79,8 @@ case "$cmd" in
   deploy-vault-all)      # CHAIN=base ./tw.sh deploy-vault-all
     CHAIN=$SEL "$0" deploy-vault-reactive && CHAIN=$SEL "$0" deploy-vault && CHAIN=$SEL "$0" set-vault ;;
   vault)                 # CHAIN=base ./tw.sh vault  → live vault state
-    V=$(saved $CID parallaxVault)
-    echo "ParallaxVault $V ($CHAIN_NAME)"
+    V=$(saved $CID insomniacVault)
+    echo "InsomniacVault $V ($CHAIN_NAME)"
     for f in "mode()(uint8)" "tickLower()(int24)" "tickUpper()(int24)" "anchorTick()(int24)" "inRange()(bool)"              "rebalances()(uint32)" "evacuations()(uint32)" "reentries()(uint32)" "totalSupply()(uint256)" "totalValue0()(uint256)"; do
       printf '  %-18s %s
 ' "${f%%(*}" "$(cast call "$V" "$f" --rpc-url "$RPC")"
@@ -93,29 +94,29 @@ case "$cmd" in
   # Top-ups, credited to reserves via depositTo (the docs' recommended route).
   fund-reactive)    # ./tw.sh fund-reactive 1ether
     need_env PRIVATE_KEY
-    cast send "$SYSTEM_CONTRACT" "depositTo(address)" "$(saved $LASNA_ID parallaxReactive)" --value "${1:-1ether}" \
+    cast send "$SYSTEM_CONTRACT" "depositTo(address)" "$(saved $LASNA_ID insomniacReactive)" --value "${1:-1ether}" \
       --rpc-url "$LASNA_RPC" --private-key "$PRIVATE_KEY" ${LASNA_FLAGS:-} ;;
   fund-executor)    # CHAIN=base ./tw.sh fund-executor 0.001ether
     need_env PRIVATE_KEY
-    cast send "$PROXY" "depositTo(address)" "$(saved $CID parallaxExecutor)" --value "${1:-0.001ether}" \
+    cast send "$PROXY" "depositTo(address)" "$(saved $CID insomniacExecutor)" --value "${1:-0.001ether}" \
       --rpc-url "$RPC" --private-key "$PRIVATE_KEY" ;;
 
   debts)            # balances / reserves / debt (any debt > 0 stops service)
-    R=$(saved $LASNA_ID parallaxReactive); E=$(saved $CID parallaxExecutor)
+    R=$(saved $LASNA_ID insomniacReactive); E=$(saved $CID insomniacExecutor)
     if [[ -n "$R" ]]; then
-      echo "ParallaxReactive $R (Lasna)"
+      echo "InsomniacReactive $R (Lasna)"
       echo "  balance  $(cast balance "$R" --ether --rpc-url "$LASNA_RPC")"
       echo "  debt     $(cast call "$SYSTEM_CONTRACT" 'debt(address)(uint256)' "$R" --rpc-url "$LASNA_RPC")"
     fi
     if [[ -n "$E" ]]; then
-      echo "ParallaxExecutor $E ($CHAIN_NAME)"
+      echo "InsomniacExecutor $E ($CHAIN_NAME)"
       echo "  balance  $(cast balance "$E" --ether --rpc-url "$RPC")"
       echo "  reserves $(cast call "$PROXY" 'reserves(address)(uint256)' "$E" --rpc-url "$RPC")"
       echo "  debt     $(cast call "$PROXY" 'debt(address)(uint256)' "$E" --rpc-url "$RPC")"
     fi ;;
 
   rule)             # CHAIN=base ./tw.sh rule 1   → on-chain status + execution record of a rule
-    E=$(saved $CID parallaxExecutor)
+    E=$(saved $CID insomniacExecutor)
     cast call "$E" "getRule(uint256)((address,uint8,uint8,bool,int24,int24,uint16,uint128,uint64,bytes32,uint256))" "${1:?ruleId}" --rpc-url "$RPC"
     echo "execution (originTx, originBlock, executedBlock, executedAt):"
     cast call "$E" "executions(uint256)(uint256,uint64,uint64,uint64)" "$1" --rpc-url "$RPC"
@@ -133,12 +134,14 @@ case "$cmd" in
     (cd "$ROOT/bench" && [[ -d node_modules ]] || npm install --no-fund --no-audit --silent)
     (cd "$ROOT/bench" && FROM="${FROM:-base}" node panic.mjs) ;;
 
-  tryout)           # CHAIN=base ./tw.sh tryout    → one live loop through ParallaxTryout (arm → crash → filled)
+  tryout)           # CHAIN=base ./tw.sh tryout    → one live loop through InsomniacTryout (arm → crash → filled)
     (cd "$ROOT/bench" && [[ -d node_modules ]] || npm install --no-fund --no-audit --silent)
     (cd "$ROOT/bench" && CHAIN="$SEL" node tryout.mjs) ;;
 
   check-links)      # ./tw.sh check-links        → every tx linked in the docs exists on its chain
     (cd "$ROOT/bench" && node check-links.mjs) ;;
+  verify)           # ./tw.sh verify             → re-read every README number from public RPCs (PASS / FAIL)
+    node "$ROOT/verify.mjs" "$@" ;;
 
   refusals)         # CHAIN=base ./tw.sh refusals   → on-chain proof of every safety refusal, writes results/REFUSALS.md
     (cd "$ROOT/bench" && [[ -d node_modules ]] || npm install --no-fund --no-audit --silent)
@@ -203,7 +206,7 @@ case "$cmd" in
 
   help|*)
     cat <<'EOF'
-Parallax tasks (./tw.sh <task>  or  make <task>). Pick the chain with CHAIN=unichain (default) or CHAIN=base.
+Insomniac tasks (./tw.sh <task>  or  make <task>). Pick the chain with CHAIN=unichain (default) or CHAIN=base.
 
 Setup
   wallet              deployer address + balances on every chain
@@ -216,11 +219,12 @@ Demo pool (per chain)
   push-down / push-up crash / pump the price (PUSH_AMOUNT)
   pool-state          current sqrtPrice / tick
 
-Parallax
-  deploy-parallax     one ParallaxReactive (Lasna) + an executor on Unichain AND Base, linked with addChain
+Insomniac
+  deploy-insomniac     one InsomniacReactive (Lasna) + an executor on Unichain AND Base, linked with addChain
   deploy-reactive | deploy-executor | add-chain     the individual steps
-  deploy-tryout       ParallaxTryout on CHAIN: anyone arms a funded stop and crashes it (no tokens needed)
-  deploy-vault-all    Parallax Vault: brain on Lasna + vault on CHAIN + wiring; vault-deposit; vault (state)
+  deploy-tryout       InsomniacTryout on CHAIN: anyone arms a funded stop and crashes it (no tokens needed)
+  deploy-registry     InsomniacRegistry on CHAIN, with the current executor as shard 0
+  deploy-vault-all    Insomniac Vault: brain on Lasna + vault on CHAIN + wiring; vault-deposit; vault (state)
   create-stop-loss | create-take-profit | create-range-guard
   create-trailing-stop (TRAIL_BPS)  |  create-recenter-guard (LP guard that re-centres instead of withdrawing)
   fund-reactive [amt] / fund-executor [amt]         top up lREACT / callback ETH
@@ -229,7 +233,7 @@ Parallax
   keeper <N>          off-chain keeper-bot baseline on the same pool (for comparison)
   bench <N>           N automated live rounds → results/<chain>-<date>.json + results/SUMMARY.md
   panic               live cross-chain Panic Exit: one tx on one chain closes your rules on both
-  tryout              one live loop through ParallaxTryout: arm a stop, crash it, watch Reactive fill it
+  tryout              one live loop through InsomniacTryout: arm a stop, crash it, watch Reactive fill it
   check-links         verify every transaction linked in the docs exists on its chain
   refusals            on-chain proof of each safety refusal (unauthorized, in-band, stale, dedupe, cancel)
   abis                regenerate web/src/lib/generated/abis.ts

@@ -2,7 +2,7 @@
 //
 //   CHAIN=base node burst.mjs [N=5]        (or: CHAIN=base ./tw.sh burst 5)
 //
-// Arms N stop-losses on the same line, then one swap crosses all of them. ParallaxReactive fires at most
+// Arms N stop-losses on the same line, then one swap crosses all of them. InsomniacReactive fires at most
 // MAX_CALLBACKS_PER_EVENT (3) per swap, so react() always stays far below Lasna's gas cap; the remaining rules fire on
 // the next swap. Records which rules each swap fired and when each was executed (results/burst-<chain>-<date>.json).
 
@@ -64,8 +64,8 @@ const N = Number(process.argv[2] || 5);
 const key = process.env.PRIVATE_KEY ?? readFileSync(join(ROOT, ".env"), "utf8").match(/^PRIVATE_KEY=(0x[0-9a-fA-F]{64})\s*$/m)?.[1];
 const account = privateKeyToAccount(key);
 const dep = JSON.parse(readFileSync(join(ROOT, "contracts/deployments", `${C.chain.id}.json`), "utf8"));
-const reactive = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8")).parallaxReactive;
-const { parallaxExecutor: executor, mockWETH: weth, mockUSDC: usdc, poolId } = dep;
+const reactive = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8")).insomniacReactive;
+const { insomniacExecutor: executor, mockWETH: weth, mockUSDC: usdc, poolId } = dep;
 const wethIs0 = weth.toLowerCase() < usdc.toLowerCase();
 const poolKey = { currency0: wethIs0 ? weth : usdc, currency1: wethIs0 ? usdc : weth, fee: 3000, tickSpacing: 60,
   hooks: "0x0000000000000000000000000000000000000000" };

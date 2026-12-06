@@ -5,13 +5,13 @@ import {TwoStepOwnable} from "../src/base/TwoStepOwnable.sol";
 import {Test} from "forge-std/Test.sol";
 import {IReactive} from "reactive-lib-omni/interfaces/IReactive.sol";
 import {AbstractPayer} from "reactive-lib-omni/base/AbstractPayer.sol";
-import {ParallaxReactive} from "../src/ParallaxReactive.sol";
-import {IParallaxExecutor} from "../src/interfaces/IParallaxExecutor.sol";
+import {InsomniacReactive} from "../src/InsomniacReactive.sol";
+import {IInsomniacExecutor} from "../src/interfaces/IInsomniacExecutor.sol";
 import {RuleType, SkipReason, NO_LOWER, NO_UPPER} from "../src/libraries/RuleTypes.sol";
 import {MockSystemContract} from "./mocks/MockSystemContract.sol";
 
-/// @notice Unit tests of ParallaxReactive's decision logic with hand-built LogRecords (no chain needed).
-contract ParallaxReactiveTest is Test {
+/// @notice Unit tests of InsomniacReactive's decision logic with hand-built LogRecords (no chain needed).
+contract InsomniacReactiveTest is Test {
     address constant SYSTEM = 0x8888888888888888888888888888888888888888;
     uint256 constant REACTIVE_IGNORE = 0xa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad;
     uint256 constant CHAIN = 1301;
@@ -23,14 +23,14 @@ contract ParallaxReactiveTest is Test {
     bytes32 constant POOL = keccak256("pool");
     bytes32 constant OTHER_POOL = keccak256("other-pool");
 
-    ParallaxReactive reactive;
+    InsomniacReactive reactive;
     MockSystemContract sys;
 
     function setUp() public {
         vm.etch(SYSTEM, address(new MockSystemContract()).code);
         sys = MockSystemContract(payable(SYSTEM));
         vm.warp(1_800_000_000);
-        reactive = new ParallaxReactive();
+        reactive = new InsomniacReactive();
         reactive.addChain(CHAIN, POOL_MANAGER, EXECUTOR);
     }
 
@@ -92,14 +92,14 @@ contract ParallaxReactiveTest is Test {
     // ── Wiring ──────────────────────────────────────────────────────────────
 
     function test_topicConstantsMatchExecutorEvents() public view {
-        assertEq(reactive.RULE_CREATED_TOPIC0(), uint256(IParallaxExecutor.RuleCreated.selector));
-        assertEq(reactive.RULE_CANCELLED_TOPIC0(), uint256(IParallaxExecutor.RuleCancelled.selector));
-        assertEq(reactive.RULE_EXECUTED_TOPIC0(), uint256(IParallaxExecutor.RuleExecuted.selector));
-        assertEq(reactive.RULE_SKIPPED_TOPIC0(), uint256(IParallaxExecutor.RuleSkipped.selector));
-        assertEq(reactive.RULE_UPDATED_TOPIC0(), uint256(IParallaxExecutor.RuleUpdated.selector));
-        assertEq(reactive.RULE_SETTLED_TOPIC0(), uint256(IParallaxExecutor.RuleSettled.selector));
-        assertEq(reactive.PANIC_REQUESTED_TOPIC0(), uint256(IParallaxExecutor.PanicRequested.selector));
-        assertEq(reactive.PANIC_EXECUTED_TOPIC0(), uint256(IParallaxExecutor.PanicExecuted.selector));
+        assertEq(reactive.RULE_CREATED_TOPIC0(), uint256(IInsomniacExecutor.RuleCreated.selector));
+        assertEq(reactive.RULE_CANCELLED_TOPIC0(), uint256(IInsomniacExecutor.RuleCancelled.selector));
+        assertEq(reactive.RULE_EXECUTED_TOPIC0(), uint256(IInsomniacExecutor.RuleExecuted.selector));
+        assertEq(reactive.RULE_SKIPPED_TOPIC0(), uint256(IInsomniacExecutor.RuleSkipped.selector));
+        assertEq(reactive.RULE_UPDATED_TOPIC0(), uint256(IInsomniacExecutor.RuleUpdated.selector));
+        assertEq(reactive.RULE_SETTLED_TOPIC0(), uint256(IInsomniacExecutor.RuleSettled.selector));
+        assertEq(reactive.PANIC_REQUESTED_TOPIC0(), uint256(IInsomniacExecutor.PanicRequested.selector));
+        assertEq(reactive.PANIC_EXECUTED_TOPIC0(), uint256(IInsomniacExecutor.PanicExecuted.selector));
         assertEq(reactive.SWAP_TOPIC0(), 0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f);
     }
 
@@ -122,14 +122,14 @@ contract ParallaxReactiveTest is Test {
     }
 
     function test_addChain_oncePerChain_onlyOwner() public {
-        vm.expectRevert(abi.encodeWithSelector(ParallaxReactive.ChainAlreadyAdded.selector, CHAIN));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacReactive.ChainAlreadyAdded.selector, CHAIN));
         reactive.addChain(CHAIN, POOL_MANAGER, address(1));
 
         vm.prank(address(0xBAD));
         vm.expectRevert(TwoStepOwnable.NotOwner.selector);
         reactive.addChain(OTHER_CHAIN, OTHER_POOL_MANAGER, OTHER_EXECUTOR);
 
-        vm.expectRevert(ParallaxReactive.ZeroAddress.selector);
+        vm.expectRevert(InsomniacReactive.ZeroAddress.selector);
         reactive.addChain(OTHER_CHAIN, address(0), OTHER_EXECUTOR);
     }
 
@@ -179,7 +179,7 @@ contract ParallaxReactiveTest is Test {
         assertEq(c.chainId, OTHER_CHAIN);
         assertEq(c.recipient, OTHER_EXECUTOR);
         assertEq(c.gasLimit, reactive.PANIC_GAS_LIMIT());
-        assertEq(c.payload, abi.encodeCall(IParallaxExecutor.panicExit, (address(0), alice)));
+        assertEq(c.payload, abi.encodeCall(IInsomniacExecutor.panicExit, (address(0), alice)));
     }
 
     function test_panic_continuesWhileRulesRemain_thenStops() public {
@@ -187,7 +187,7 @@ contract ParallaxReactiveTest is Test {
         _react(_panicLog(CHAIN, EXECUTOR, reactive.PANIC_EXECUTED_TOPIC0(), alice, 6, 3));
         assertEq(sys.callbackCount(), 1, "3 rules left: ask the same chain again");
         assertEq(sys.callbackAt(0).chainId, CHAIN);
-        assertEq(sys.callbackAt(0).payload, abi.encodeCall(IParallaxExecutor.panicExit, (address(0), alice)));
+        assertEq(sys.callbackAt(0).payload, abi.encodeCall(IInsomniacExecutor.panicExit, (address(0), alice)));
 
         _react(_panicLog(CHAIN, EXECUTOR, reactive.PANIC_EXECUTED_TOPIC0(), alice, 3, 0));
         assertEq(sys.callbackCount(), 1, "nothing left: stop");
@@ -210,7 +210,7 @@ contract ParallaxReactiveTest is Test {
         for (uint256 i = 1; i < reactive.MAX_CHAINS(); ++i) {
             reactive.addChain(10_000 + i, address(uint160(0x1000 + i)), address(uint160(0x2000 + i)));
         }
-        vm.expectRevert(ParallaxReactive.TooManyChains.selector);
+        vm.expectRevert(InsomniacReactive.TooManyChains.selector);
         reactive.addChain(99_999, address(0x3000), address(0x4000));
     }
 
@@ -226,7 +226,7 @@ contract ParallaxReactiveTest is Test {
         assertFalse(_poolSubscribed(POOL));
         _react(_stop(1, POOL, -100));
 
-        ParallaxReactive.MirrorRule memory m = reactive.mirror(CHAIN, 1);
+        InsomniacReactive.MirrorRule memory m = reactive.mirror(CHAIN, 1);
         assertEq(m.poolId, POOL);
         assertEq(m.lowerTick, -100);
         assertEq(m.upperTick, NO_UPPER);
@@ -268,7 +268,7 @@ contract ParallaxReactiveTest is Test {
         assertEq(reactive.rulesOf(CHAIN, POOL).length, cap);
 
         vm.expectEmit(true, true, true, false, address(reactive));
-        emit ParallaxReactive.MirrorFull(CHAIN, cap + 1, POOL);
+        emit InsomniacReactive.MirrorFull(CHAIN, cap + 1, POOL);
         _react(_stop(cap + 1, POOL, -100));
         assertFalse(reactive.mirror(CHAIN, cap + 1).exists);
         assertEq(reactive.rulesOf(CHAIN, POOL).length, cap);
@@ -319,7 +319,7 @@ contract ParallaxReactiveTest is Test {
         // First arg MUST be the address(0) placeholder that Reactive Network overwrites.
         assertEq(
             cb.payload,
-            abi.encodeCall(IParallaxExecutor.execute, (address(0), uint256(1), int24(-150), s.txHash, s.blockNumber))
+            abi.encodeCall(IInsomniacExecutor.execute, (address(0), uint256(1), int24(-150), s.txHash, s.blockNumber))
         );
         uint64 pending = reactive.mirror(CHAIN, 1).pendingSince;
         assertEq(pending, block.timestamp);
@@ -446,8 +446,9 @@ contract ParallaxReactiveTest is Test {
         for (uint256 i = 1; i <= 8; ++i) _react(_stop(i, POOL, -100));
         _react(_swap(POOL, -150));
         assertEq(sys.callbackCount(), reactive.MAX_CALLBACKS_PER_EVENT());
-        assertEq(sys.callbackCount(), 3);
-        _react(_swap(POOL, -150)); // next 3
+        assertEq(sys.callbackCount(), 2);
+        _react(_swap(POOL, -150)); // next 2
+        _react(_swap(POOL, -150)); // next 2
         _react(_swap(POOL, -150)); // last 2
         assertEq(sys.callbackCount(), 8);
     }
@@ -460,7 +461,7 @@ contract ParallaxReactiveTest is Test {
         reactive.react(s);
         uint256 used = g - gasleft();
         // Upper bound: the mock system contract stores every payload in storage, the real one is cheaper.
-        emit log_named_uint("react() gas, 25 rules, 3 callbacks (pessimistic)", used);
+        emit log_named_uint("react() gas, 25 rules, 2 callbacks + cron subscribe (pessimistic)", used);
         assertLt(used, 900_000, "Reactive tx gas cap is 900k");
     }
 
@@ -587,7 +588,7 @@ contract ParallaxReactiveTest is Test {
         MockSystemContract.CallbackReq memory cb = sys.callbackAt(0);
         assertEq(cb.recipient, EXECUTOR);
         assertEq(cb.gasLimit, reactive.RAISE_GAS_LIMIT());
-        assertEq(cb.payload, abi.encodeCall(IParallaxExecutor.raiseTrail, (address(0), uint256(1), int24(25))));
+        assertEq(cb.payload, abi.encodeCall(IInsomniacExecutor.raiseTrail, (address(0), uint256(1), int24(25))));
     }
 
     function test_trailing_oneRaiseInFlight_thenFollowsExecutorUpdate() public {
@@ -618,7 +619,7 @@ contract ParallaxReactiveTest is Test {
         _react(_ruleUpdated(1, -70, NO_UPPER));
         _react(_swap(POOL, -75)); // below the raised stop (-70), above the original (-100)
         assertEq(sys.callbackCount(), 2);
-        assertEq(_first4(sys.callbackAt(1).payload), IParallaxExecutor.execute.selector, "second callback executes");
+        assertEq(_first4(sys.callbackAt(1).payload), IInsomniacExecutor.execute.selector, "second callback executes");
     }
 
     function test_trailing_staleRaiseRetriesAfterTimeout() public {
@@ -653,5 +654,144 @@ contract ParallaxReactiveTest is Test {
         wrongChain.chainId = 1;
         _react(wrongChain);
         assertEq(sys.callbackCount(), 0);
+    }
+
+    // ── v6: timer-driven retry (Cron10) ─────────────────────────────────────
+
+    address constant CRON = 0x0000000000000000000000000000000000fffFfF;
+
+    function _cron() internal view returns (IReactive.LogRecord memory r) {
+        r.chainId = block.chainid; // cron ticks come from the Reactive chain itself
+        r.contractAddress = CRON;
+        r.topic0 = reactive.CRON_TOPIC0();
+        r.opCode = 1;
+        r.data = abi.encode(block.number);
+    }
+
+    function _cronSubscribed() internal view returns (bool) {
+        return sys.subscribed(
+            address(reactive), block.chainid, CRON, reactive.CRON_TOPIC0(), REACTIVE_IGNORE, REACTIVE_IGNORE, REACTIVE_IGNORE
+        );
+    }
+
+    function _skippedAt(uint256 ruleId, SkipReason reason, int24 liveTick) internal view returns (IReactive.LogRecord memory r) {
+        r = _executorEvent(reactive.RULE_SKIPPED_TOPIC0(), ruleId);
+        r.data = abi.encode(reason, liveTick, uint256(0));
+    }
+
+    function test_cron_topicIsCron10() public view {
+        assertEq(reactive.CRON_TOPIC0(), uint256(keccak256("Cron10(uint256)")));
+    }
+
+    function test_cron_subscribedOnlyWhileARuleAwaitsSettlement() public {
+        _react(_stop(1, POOL, -100));
+        assertFalse(_cronSubscribed(), "no ticks paid for while nothing is in flight");
+        _react(_swap(POOL, -150));
+        assertTrue(_cronSubscribed(), "fired: watch the clock");
+        assertEq(reactive.retryQueue().length, 1);
+        _react(_executorEvent(reactive.RULE_EXECUTED_TOPIC0(), 1));
+        assertFalse(_cronSubscribed(), "settled: stop paying for ticks");
+        assertEq(reactive.retryQueue().length, 0);
+    }
+
+    function test_cron_droppedCallback_retriedWithoutATrade() public {
+        _react(_stop(1, POOL, -100));
+        IReactive.LogRecord memory crossing = _swap(POOL, -150);
+        crossing.blockNumber = 555;
+        _react(crossing);
+        assertEq(sys.callbackCount(), 1);
+
+        // The callback never lands. Ticks before the timeout do nothing.
+        vm.warp(block.timestamp + 60);
+        _react(_cron());
+        assertEq(sys.callbackCount(), 1, "still in flight");
+
+        // After PENDING_TIMEOUT a tick re-requests it, with no new swap.
+        vm.warp(block.timestamp + 61);
+        vm.expectEmit(true, true, false, true, address(reactive));
+        emit InsomniacReactive.RuleRetried(CHAIN, 1, -150, 1);
+        _react(_cron());
+        assertEq(sys.callbackCount(), 2, "retried by the timer");
+        (, uint256 ruleId,, uint256 originTx, uint256 originBlock) =
+            abi.decode(_args(sys.callbackAt(1).payload), (address, uint256, int24, uint256, uint256));
+        assertEq(ruleId, 1);
+        assertEq(originTx, crossing.txHash, "origin = the crossing swap");
+        assertEq(originBlock, 555);
+        assertEq(sys.callbackAt(1).recipient, EXECUTOR);
+    }
+
+    function test_cron_priceCameBack_dropsRetryAndUnsubscribes() public {
+        _react(_stop(1, POOL, -100));
+        _react(_swap(POOL, -150));
+        _react(_skippedAt(1, SkipReason.CONDITION_NOT_MET, -50)); // executor saw the price back in band
+        vm.warp(block.timestamp + 200);
+        _react(_cron());
+        assertEq(sys.callbackCount(), 1, "no retry into a recovered price");
+        assertEq(reactive.retryQueue().length, 0);
+        assertFalse(_cronSubscribed());
+        _react(_swap(POOL, -150));
+        assertEq(sys.callbackCount(), 2, "a new crossing swap still fires it");
+    }
+
+    function test_cron_actionFailed_retriesEvery30s_thenGivesUp() public {
+        _react(_stop(1, POOL, -100));
+        _react(_swap(POOL, -150));
+        uint256 n = reactive.MAX_CRON_RETRIES();
+        for (uint256 i; i < n; ++i) {
+            _react(_skippedAt(1, SkipReason.ACTION_FAILED, -150)); // e.g. slippage cap hit
+            _react(_cron());
+            assertEq(sys.callbackCount(), 1 + i, "waits RETRY_INTERVAL");
+            vm.warp(block.timestamp + reactive.RETRY_INTERVAL());
+            _react(_cron());
+            assertEq(sys.callbackCount(), 2 + i, "retried");
+        }
+        _react(_skippedAt(1, SkipReason.ACTION_FAILED, -150));
+        vm.warp(block.timestamp + 1 hours);
+        _react(_cron());
+        assertEq(sys.callbackCount(), 1 + n, "capped");
+        assertEq(reactive.retryQueue().length, 0);
+        assertFalse(_cronSubscribed());
+        assertTrue(reactive.mirror(CHAIN, 1).exists, "rule still guarded: the next swap can fire it");
+    }
+
+    function test_cron_spoofedTicksIgnored() public {
+        _react(_stop(1, POOL, -100));
+        _react(_swap(POOL, -150));
+        vm.warp(block.timestamp + 1 hours);
+        IReactive.LogRecord memory r = _cron();
+        r.chainId = CHAIN; // a "cron" log from an origin chain is not Reactive's clock
+        _react(r);
+        r = _cron();
+        r.contractAddress = address(0xC0FFEE);
+        _react(r);
+        r = _cron();
+        r.topic0 = uint256(keccak256("Cron1(uint256)")); // not the tick we subscribe to
+        _react(r);
+        assertEq(sys.callbackCount(), 1);
+    }
+
+    function test_cron_queueIsBounded_andTickCallbacksCapped() public {
+        uint256 cap = reactive.MAX_RULES_PER_POOL();
+        for (uint256 i = 1; i <= cap; ++i) _react(_stop(i, POOL, -100));
+        // Each swap fires at most MAX_CALLBACKS_PER_EVENT; keep swapping until all have fired.
+        for (uint256 k; k < cap; ++k) _react(_swap(POOL, -150));
+        assertEq(reactive.retryQueue().length, cap);
+        vm.warp(block.timestamp + 1 hours);
+        uint256 before = sys.callbackCount();
+        uint256 g = gasleft();
+        _react(_cron());
+        g -= gasleft();
+        assertEq(sys.callbackCount() - before, reactive.MAX_CALLBACKS_PER_EVENT());
+        assertLt(g, 900_000, "a tick fits the reactive gas cap");
+    }
+
+    function test_cron_cancelledWhilePending_leavesQueue() public {
+        _react(_stop(1, POOL, -100));
+        _react(_swap(POOL, -150));
+        _react(_executorEvent(reactive.RULE_CANCELLED_TOPIC0(), 1));
+        assertEq(reactive.retryQueue().length, 0);
+        vm.warp(block.timestamp + 1 hours);
+        _react(_cron());
+        assertEq(sys.callbackCount(), 1);
     }
 }

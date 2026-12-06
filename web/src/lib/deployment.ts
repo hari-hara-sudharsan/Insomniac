@@ -2,7 +2,7 @@ import type { Address, Hex } from "viem";
 
 /**
  * The live testnet deployment (v5: multi-chain, trailing stops, re-centring range guards, Panic Exit, Tryout). Sources + deploy txs: deployments/addresses.md.
- * One ParallaxReactive on Reactive Lasna guards a ParallaxExecutor on each chain below.
+ * One InsomniacReactive on Reactive Lasna guards a InsomniacExecutor on each chain below.
  */
 
 export type ChainKey = "unichain" | "base";
@@ -16,7 +16,7 @@ export type ChainDeployment = {
   blockMs: number; //        nominal block time
   executor: Address;
   executorDeployBlock: bigint;
-  tryout: Address; //         ParallaxTryout: arm a funded stop + crash it with only gas
+  tryout: Address; //         InsomniacTryout: arm a funded stop + crash it with only gas
   mockWETH: Address;
   mockUSDC: Address;
   poolId: Hex;

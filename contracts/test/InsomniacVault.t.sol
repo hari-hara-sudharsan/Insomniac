@@ -22,17 +22,17 @@ import {LiquidityAmounts} from "@uniswap/v4-periphery/src/libraries/LiquidityAmo
 import {IAllowanceTransfer} from "permit2/src/interfaces/IAllowanceTransfer.sol";
 import {FullMath} from "@uniswap/v4-core/src/libraries/FullMath.sol";
 
-import {ParallaxVault} from "../src/ParallaxVault.sol";
-import {ParallaxVaultReactive} from "../src/ParallaxVaultReactive.sol";
+import {InsomniacVault} from "../src/InsomniacVault.sol";
+import {InsomniacVaultReactive} from "../src/InsomniacVaultReactive.sol";
 import {MockERC20} from "../src/mocks/MockERC20.sol";
 import {PoolMath} from "../src/libraries/PoolMath.sol";
 import {MockSystemContract} from "./mocks/MockSystemContract.sol";
 
-/// @notice ParallaxVault + ParallaxVaultReactive on a fork of Unichain Sepolia (real PoolManager and
+/// @notice InsomniacVault + InsomniacVaultReactive on a fork of Unichain Sepolia (real PoolManager and
 ///         PositionManager; the Callback Proxy is impersonated and the Omni system contract is mocked).
 ///         Logs are delivered to `react()` the way Reactive Network would, and requested callbacks are
 ///         replayed through the proxy with the proxy's measured gas overhead removed.
-contract ParallaxVaultTest is Test {
+contract InsomniacVaultTest is Test {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
 
@@ -57,8 +57,8 @@ contract ParallaxVaultTest is Test {
     bytes32 poolId;
     bool wethIs0;
 
-    ParallaxVaultReactive brain;
-    ParallaxVault vault;
+    InsomniacVaultReactive brain;
+    InsomniacVault vault;
     MockSystemContract sys;
 
     address alice = makeAddr("alice");
@@ -88,8 +88,8 @@ contract ParallaxVaultTest is Test {
         // Deployment order: reactive → vault(proxy, reactive) → setVault (subscribes).
         vm.etch(SYSTEM, address(new MockSystemContract()).code);
         sys = MockSystemContract(payable(SYSTEM));
-        brain = new ParallaxVaultReactive(CHAIN, address(PM), poolId, BREAKER, WINDOW, CALM);
-        vault = new ParallaxVault(
+        brain = new InsomniacVaultReactive(CHAIN, address(PM), poolId, BREAKER, WINDOW, CALM);
+        vault = new InsomniacVault(
             IPayable(payable(CALLBACK_PROXY)), address(brain), PM, POSM, key, HALF_WIDTH, BREAKER, CALM, 300
         );
         brain.setVault(address(vault));
@@ -193,10 +193,10 @@ contract ParallaxVaultTest is Test {
         uint256 shares = _deposit(alice, 1 ether, 3000e6);
         _deliver();
         assertGt(shares, 0);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.POSITIONED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.POSITIONED));
         assertTrue(vault.inRange());
         assertEq(vault.tickUpper() - vault.tickLower(), 2 * HALF_WIDTH);
-        assertEq(uint8(brain.mode()), uint8(ParallaxVaultReactive.Mode.POSITIONED));
+        assertEq(uint8(brain.mode()), uint8(InsomniacVaultReactive.Mode.POSITIONED));
         assertEq(brain.tickLower(), vault.tickLower());
         // Nearly everything is deployed (only rounding dust idle).
         (uint256 p0, uint256 p1) = vault.positionAmounts();
@@ -285,12 +285,12 @@ contract ParallaxVaultTest is Test {
         vm.prank(alice);
         vault.withdraw(s);
         assertEq(vault.totalSupply(), 0);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.EMPTY));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.EMPTY));
         assertLt(vault.totalValue0(), 10); // dust only
     }
 
     function test_deposit_rejectsZero() public {
-        vm.expectRevert(ParallaxVault.ZeroAmount.selector);
+        vm.expectRevert(InsomniacVault.ZeroAmount.selector);
         vault.deposit(0, 0);
     }
 
@@ -307,8 +307,8 @@ contract ParallaxVaultTest is Test {
         // Crash: ~10% in one swap → move ≥ breaker inside the window → evacuate (priority over rebalance).
         assertEq(_swapAndLoop(true, 10 ether), 1);
         assertGt(entry - _tick() > 0 ? entry - _tick() : _tick() - entry, BREAKER);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.EVACUATED));
-        assertEq(uint8(brain.mode()), uint8(ParallaxVaultReactive.Mode.EVACUATED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.EVACUATED));
+        assertEq(uint8(brain.mode()), uint8(InsomniacVaultReactive.Mode.EVACUATED));
         assertEq(vault.evacuations(), 1);
         (uint256 p0, uint256 p1) = vault.positionAmounts();
         assertEq(p0 + p1, 0, "no liquidity left in the pool");
@@ -320,7 +320,7 @@ contract ParallaxVaultTest is Test {
         // Calm for CALM seconds and the window has rolled over: the next swap re-enters, centred.
         vm.warp(block.timestamp + CALM + WINDOW);
         assertEq(_swapAndLoop(false, 30e6), 1);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.POSITIONED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.POSITIONED));
         assertEq(vault.reentries(), 1);
         assertTrue(vault.inRange());
         assertEq(brain.pendingSince(), 0);
@@ -355,7 +355,7 @@ contract ParallaxVaultTest is Test {
         _deliver();
         vm.warp(block.timestamp + 10 * WINDOW); // … that is long out of the window
         assertEq(_swapAndLoop(true, 10 ether), 1);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.EVACUATED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.EVACUATED));
         assertEq(vault.rebalances(), 0);
     }
 
@@ -385,9 +385,9 @@ contract ParallaxVaultTest is Test {
         vm.recordLogs();
         vm.prank(CALLBACK_PROXY);
         vault.evacuate(address(brain), 0); // price has not moved: must be skipped, not executed
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.POSITIONED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.POSITIONED));
         Vm.Log[] memory logs = vm.getRecordedLogs();
-        assertEq(logs[logs.length - 1].topics[0], ParallaxVault.VaultSkipped.selector);
+        assertEq(logs[logs.length - 1].topics[0], InsomniacVault.VaultSkipped.selector);
     }
 
     function test_reenter_tooEarlyIsSkipped() public {
@@ -395,21 +395,21 @@ contract ParallaxVaultTest is Test {
         _swap(true, 10 ether);
         vm.prank(CALLBACK_PROXY);
         vault.evacuate(address(brain), 0);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.EVACUATED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.EVACUATED));
 
         vm.prank(CALLBACK_PROXY);
         vault.reenter(address(brain), 0);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.EVACUATED), "calm period not over");
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.EVACUATED), "calm period not over");
 
         vm.warp(block.timestamp + CALM);
         vm.prank(CALLBACK_PROXY);
         vault.reenter(address(brain), 0);
-        assertEq(uint8(vault.mode()), uint8(ParallaxVault.Mode.POSITIONED));
+        assertEq(uint8(vault.mode()), uint8(InsomniacVault.Mode.POSITIONED));
     }
 
     function test_vaultStep_onlySelf() public {
-        vm.expectRevert(ParallaxVault.NotSelf.selector);
-        vault.vaultStep(ParallaxVault.Action.EVACUATE);
+        vm.expectRevert(InsomniacVault.NotSelf.selector);
+        vault.vaultStep(InsomniacVault.Action.EVACUATE);
     }
 
     function test_withdrawWhileEvacuated_paysIdle() public {
@@ -428,9 +428,9 @@ contract ParallaxVaultTest is Test {
     // ════════════════════════════════════════════════════════════════════════
 
     function test_topicsMatchVaultEvents() public view {
-        assertEq(bytes32(brain.POSITIONED_TOPIC0()), ParallaxVault.VaultPositioned.selector);
-        assertEq(bytes32(brain.EVACUATED_TOPIC0()), ParallaxVault.VaultEvacuated.selector);
-        assertEq(bytes32(brain.SKIPPED_TOPIC0()), ParallaxVault.VaultSkipped.selector);
+        assertEq(bytes32(brain.POSITIONED_TOPIC0()), InsomniacVault.VaultPositioned.selector);
+        assertEq(bytes32(brain.EVACUATED_TOPIC0()), InsomniacVault.VaultEvacuated.selector);
+        assertEq(bytes32(brain.SKIPPED_TOPIC0()), InsomniacVault.VaultSkipped.selector);
     }
 
     function test_setVault_subscribesAndIsOneShot() public {
@@ -439,7 +439,7 @@ contract ParallaxVaultTest is Test {
                 address(brain), CHAIN, address(PM), brain.SWAP_TOPIC0(), uint256(poolId), IGNORE, IGNORE
             )
         );
-        vm.expectRevert(ParallaxVaultReactive.AlreadyConfigured.selector);
+        vm.expectRevert(InsomniacVaultReactive.AlreadyConfigured.selector);
         brain.setVault(address(1));
     }
 
@@ -469,7 +469,7 @@ contract ParallaxVaultTest is Test {
     }
 
     // ════════════════════════════════════════════════════════════════════════
-    //  Simulation: the same deposit as a passive LP vs in ParallaxVault, over one scripted price path
+    //  Simulation: the same deposit as a passive LP vs in InsomniacVault, over one scripted price path
     //  (drift up → chop → crash → calm → partial recovery). Writes results/vault-sim.json.
     // ════════════════════════════════════════════════════════════════════════
 

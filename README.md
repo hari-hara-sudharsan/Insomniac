@@ -2,40 +2,59 @@
 
 [![Contracts](https://github.com/hari-hara-sudharsan/Insomniac/actions/workflows/test.yml/badge.svg)](https://github.com/hari-hara-sudharsan/Insomniac/actions/workflows/test.yml)
 
-### Your Uniswap v4 positions, guarded from a parallel chain. It exits, re-centres or panics for you within about 1.4 seconds.
+### Keeperless guards for Uniswap v4 LPs and traders, run from a parallel chain. Range guards that re-centre, a self-healing LP vault, one Panic Exit for two chains, and stops that fill in about 1.4 s.
 
-Arm a rule once: stop-loss, take-profit, trailing stop, or an LP range guard that **re-centres your liquidity** when the
-price leaves it. A reactive contract on **Reactive Omni** watches every swap on **Base Sepolia and Unichain Sepolia** and
-acts on the official Uniswap v4 contracts. One **Panic Exit** transaction closes everything you hold, on **both** chains.
-No bot, no server, no hot key, and nothing you run has to stay online.
+A reactive contract on **Reactive Omni** watches every swap on **Base Sepolia and Unichain Sepolia** and acts on the
+official Uniswap v4 contracts the moment a line is crossed. No bot, no server, no hot key, and nothing you run has to
+stay online.
 
 > Reactive Omni Buildathon · Track 1 **Every Second Counts** · built Nov 2026 · MIT
 >
-> **Formerly "Parallax".** Renamed on 30 Nov 2026 because another Track 1 entry uses that name. The deployed, Sourcify-verified
-> contracts keep their original names (`ParallaxReactive`, `ParallaxExecutor`, `ParallaxVault`, …), as do the repo URL and the app URL.
+> **Formerly "Parallax".** Renamed on 30 Nov 2026 because another Track 1 entry uses that name. The code is now
+> `Insomniac*`; the contracts deployed before the rename keep their original `Parallax*` names (same code, same ABI,
+> Sourcify-verified), as do the app URL and the old proof links.
+
+## Why this is not stop-loss entry #41
+
+About 40 Track 1 entries sell a token when a price is crossed. Insomniac does that too, but that is the floor, not the
+pitch:
+
+1. **It guards liquidity providers, not just holders.** A range guard re-opens your v4 position around the new price
+   instead of leaving it out of range, and keeps guarding the new one. The `pxLP` vault adds a crash breaker: it pulls
+   liquidity out of a fast fall and re-enters when the market calms.
+2. **One Panic Exit for two chains.** One transaction on either chain closes everything you hold there, and Reactive
+   closes the rest on the other chain.
+3. **Priced on a real crash, not on candles.** We replayed the 10 Oct 2025 crash from **2,336 real swaps** of Uniswap
+   v4's ETH/USDC pool on Base mainnet and priced every trade with **Uniswap's own Quoter at that block**. We publish
+   the parts that went against us too ([`results/crash-replay.md`](results/crash-replay.md)).
+4. **It does not get stuck, and it does not fill blind.** v6 retries a stuck rule on Reactive's cron with no trade
+   needed. Every fill is re-checked on-chain and refused past its slippage cap.
+5. **Every number checks itself.** `node verify.mjs` re-reads each figure in this README from public RPCs and prints
+   PASS or FAIL.
 
 | | |
 |---|---|
-| 🎬 **Demo video** | **[Watch the live loop on YouTube](https://youtu.be/BcsHh7sqcsM)**: arm a stop, crash the price, Reactive fires and the executor sells on-chain, then Panic Exit on both chains |
+| 🌀 **LP that heals itself** | A range guard **re-centres** your v4 position when the price leaves it; the `pxLP` vault re-centres **and** steps out of crashes. Live: one crash swap fired a trailing stop **and** a re-centre from a single reactive tx (1.2 s / 1.8 s) |
+| 🚨 **Panic Exit, two chains** | `panic()` on either chain closes your rules there in the same tx; Reactive relays it and the other chain closes **3 s** later (live run) |
+| 💰 **The crash, replayed** | 10 Oct 2025, real Base v4 swaps, Uniswap Quoter prices: a −3% stop on $100k sold for $95,896 while the held ETH was worth $86,216 at the low: **$9,680 kept**. At the −5% line, a fill one block after the trigger cost 21 bps; at legacy-Reactive timing, 185 bps, because the pool's liquidity drained in seconds |
 | ⚡ **Speed** | **Median 7 Base blocks ≈ 1.4 s** from the price-crossing swap to the executed sell (p90 2.0 s, fastest 0.8 s) over **174 live rounds** on two chains, every tx hash published |
-| 💰 **Why seconds matter** | Replaying the 10 Oct 2025 crash, a 1.4 s fill keeps **$325 per $100k** at the worst 5% of seconds vs the same loop on legacy Reactive ([method](results/what-a-second-buys.md)) |
 | 🤖 **vs a keeper bot** | Same pool, same crossing swap: a 250 ms-polling bot with a warm RPC needs **10 blocks ≈ 2.0 s**. Insomniac is **~30% faster** and needs no infrastructure |
-| 🚨 **Panic Exit** | One transaction on either chain closes every rule you have, there, and Reactive closes the rest on the other chain |
-| 🌀 **LP that heals itself** | A range guard re-opens your position around the new price instead of leaving it out of range; the `pxLP` vault steps out of crashes and back in |
-| 🦄 **Real DeFi** | The official Uniswap v4 `PoolManager` and `PositionManager` on **both** chains, not a mock pool |
-| 🧠 **Real reactive work** | The reactive contract holds the order book, decides what crossed, raises trailing stops, re-arms stale triggers and relays panics across chains |
+| ⏱️ **Never stuck (v6)** | A rule whose sale was refused is retried by Reactive's `Cron10` tick, **without any trade in the pool** (fork test on real v4) |
+| 📈 **No 25-rule ceiling (v6)** | Shards: independent executor + reactive pairs behind `InsomniacRegistry`; 30 rules on one pool across two shards, all filled (fork test) |
+| ✅ **Check it yourself** | `node verify.mjs`: every round re-derived from receipts and executor storage, every percentile recomputed, every Quoter price re-asked, every contract and link checked |
 | 🎮 **Try it with only gas** | `ParallaxTryout`: `arm()` gives you a funded stop, `crash(id)` crosses it. Reactive does the rest (first live run filled in **6 blocks ≈ 1.2 s**) |
-| 🧪 **Tested to break** | **119 Foundry tests** (fork tests on live v4, invariant fuzzing with lost and reordered events), guards checked by [mutation testing](results/mutants.md), [CI](.github/workflows/test.yml), 93% line coverage, Slither triaged, every contract **Sourcify-verified** |
-| 🖥️ **Dashboard** | **[parallax-kappa-six.vercel.app](https://parallax-kappa-six.vercel.app)**: open the app, connect MetaMask on Base Sepolia, then **Run a loop yourself → Arm → Crash** (only gas needed) |
+| 🧪 **Tested to break** | **132 Foundry tests** (fork tests on live v4, invariant fuzzing with lost and reordered events), guards checked by [mutation testing](results/mutants.md), [CI](.github/workflows/test.yml), every deployed contract **Sourcify-verified** |
+| 🎬 **Demo video** | **[Watch the live loop on YouTube](https://youtu.be/BcsHh7sqcsM)** (recorded before the rename) |
+| 🖥️ **Dashboard** | **[parallax-kappa-six.vercel.app](https://parallax-kappa-six.vercel.app)**: connect MetaMask on Base Sepolia, then **Run a loop yourself → Arm → Crash** (only gas needed) |
 
 ### For judges: where each criterion is answered
 
 | Criterion | Look here |
 |---|---|
-| **Execution** | 174 live rounds with every origin → reactive → callback hash: [`results/SUMMARY.md`](results/SUMMARY.md). Live v5 runs (zero-setup tryout from a brand-new wallet, cross-chain Panic Exit, debt-pause recovery): [`deployments/tx-proofs.md`](deployments/tx-proofs.md). Try one yourself below with only gas. |
-| **Integration** | [What the reactive contract decides](#the-reactive-contract-does-the-real-work): it holds the order book for two chains, subscribes and unsubscribes pools from inside `react()`, de-duplicates, raises trailing stops, re-arms stale triggers, relays panics and drops rules the executor reports as settled. Remove it and nothing fires. |
-| **Usefulness** | Stops, take-profits, trailing stops and LP guards that **re-centre** instead of just exiting, a managed `pxLP` vault, and one-click Panic Exit across chains, all on real Uniswap v4. Speed in money: [`results/what-a-second-buys.md`](results/what-a-second-buys.md). |
-| **Craft** | 119 tests incl. invariant fuzzing, 34/34 [mutants](results/mutants.md) killed, [CI](.github/workflows/test.yml), [coverage](results/coverage.md), [Slither triage](results/slither-triage.md), every contract Sourcify-verified, [claims → evidence](docs/CLAIMS.md), [refusal room](results/REFUSALS.md), [copy-paste setup](docs/setup.md). |
+| **Execution** | 174 live rounds with every origin → reactive → callback hash: [`results/SUMMARY.md`](results/SUMMARY.md). Live v5 runs (fresh-wallet tryout, cross-chain Panic Exit, debt-pause recovery): [`deployments/tx-proofs.md`](deployments/tx-proofs.md). Re-check them all: `node verify.mjs`. |
+| **Integration** | [What the reactive contract decides](#the-reactive-contract-does-the-real-work): the order book for two chains, pool subscriptions from inside `react()`, de-duplication, trailing raises, re-arming, panic relay, and in v6 its own retry clock. Remove it and nothing fires. |
+| **Usefulness** | LP guards that re-centre, a crash-breaker vault and cross-chain Panic Exit on real Uniswap v4, measured on the real 10 Oct 2025 crash: [`results/crash-replay.md`](results/crash-replay.md). |
+| **Craft** | 132 tests incl. invariant fuzzing, [mutants](results/mutants.md), [CI](.github/workflows/test.yml), [coverage](results/coverage.md), [Slither triage](results/slither-triage.md), Sourcify, [claims → evidence](docs/CLAIMS.md), one-command [`verify.mjs`](verify.mjs), [copy-paste setup](docs/setup.md). |
 
 ---
 
@@ -84,6 +103,32 @@ What Insomniac refuses to do, shown as real transactions: [`results/REFUSALS.md`
 
 ---
 
+## Check every number in one command
+
+```bash
+node verify.mjs          # or ./tw.sh verify · no keys, no wallet, no npm install · Node 18+
+```
+
+It re-derives every benchmark round from its transaction receipts **and** from the executor's own on-chain
+`executions(ruleId)` record, recomputes every median and percentile from those, re-asks Uniswap's Quoter on Base
+mainnet for every price used in the crash replay, checks that each deployed contract has code and is
+Sourcify-verified, resolves every explorer link in the docs, and then compares each result with the sentence in
+this README that claims it. A claim that is missing or wrong is a **FAIL**. An unreachable RPC is a **SKIP**,
+never a PASS. `--quick` skips the per-round receipts.
+
+## Status of v6
+
+| | v5 (live, deployed as `Parallax*`) | v6 (this repo, `Insomniac*`) |
+|---|---|---|
+| Stuck rule | re-checked on the next swap | also retried by Reactive's `Cron10` tick, no trade needed |
+| Rules per pool | 25 | 25 per shard, any number of shards (`InsomniacRegistry`) |
+| Callbacks per swap | 3 | 2 (keeps the cron subscription inside the 900k gas cap) |
+| Tests | 119 | **132**, incl. a fork test where only the timer fills a stuck stop, and 30 rules on one pool across two shards |
+| Deployed | yes, every address below | **pending**: the v6 redeploy under the Insomniac names, and its live benchmark, are the next step |
+
+Everything measured live below (rounds, keeper, Panic Exit, tryout) ran on **v5**. v6 changes how rules are retried
+and stored, not the swap → react → callback path that the latency numbers measure.
+
 ## 1. The problem
 
 - **DEXs have no native stop-loss.** An AMM has no order book. A stop-loss on Uniswap is a transaction that *someone*
@@ -128,6 +173,22 @@ and there Omni's speed is worth hundreds of dollars per $100k. Method and both p
 [`results/what-a-second-buys.md`](results/what-a-second-buys.md) (`python analysis/what_a_second_buys.py`).
 The derived legacy rows add half a block (+3 s) and one block (+6 s) of a ~7 s chain to our measured loop; nothing was
 run on legacy Reactive.
+
+**The same crash, from the chain itself.** Candles say how far the price moved; they don't say what a sale actually
+fetches. So we replayed 90 minutes of the crash from Uniswap v4's own ETH/USDC pool on Base mainnet (**2,336 real
+swaps**, the exact `Swap` events `InsomniacReactive` subscribes to) and priced every trade we would have made with
+**Uniswap's V4Quoter, called at the block the trade would have landed in**:
+
+| On the real pool | Result |
+|---|---|
+| −3% stop on $100k of ETH | sold for **$95,896**; held, worth $86,216 at the low: **$9,680 kept** (by the end of the window ETH had bounced, and holding was $225 ahead) |
+| −5% stop on $10k, one block after the trigger (Insomniac) vs legacy-Reactive timing | **21 bps** vs **185 bps** cost: the pool's liquidity drained in seconds, and speed alone kept **$228** |
+| −5% stop on $100k | refused 54 times by the 3% slippage cap instead of selling into an empty pool |
+| LP range guard and vault, $10k, ±3% | 100% / 96% time in range vs 52% passive, ~5× the fees, but **$494 / $625 behind** the passive LP: re-centring during a one-way fall swaps at crash prices |
+
+Method, every action and both position sizes: [`results/crash-replay.md`](results/crash-replay.md)
+(`node analysis/fetch_crash_swaps.mjs && python analysis/replay_crash.py`; `node verify.mjs` re-asks the Quoter).
+It is a replay of real mainnet data, not a mainnet run.
 
 ## 3. What it does
 
@@ -176,7 +237,7 @@ re-enters lower. What you gain is time in range and a circuit breaker, not guara
    pool's v4 `Swap` events from inside `react()`**. When the pool's last rule is gone it unsubscribes, so idle pools
    cost nothing.
 3. **Decide.** Every `Swap` reaches `react()` about a second later. The contract compares the new tick with the pool's
-   rules, with fixed limits: at most 25 rules per pool and 3 callbacks per swap, well under the 900k reactive gas cap.
+   rules, with fixed limits: at most 25 rules per pool and 3 callbacks per swap in v5 (2 in v6), well under the 900k reactive gas cap.
 4. **Act.** `SYSTEM.requestCallbackV_1_0` sends the callback to the executor **on the chain that tripped**. The
    executor re-checks the price itself, acts, and records the latency on-chain.
 
@@ -230,7 +291,7 @@ the same stop on the same pool, triggered by the same crossing swap:
 | Base Sepolia | Rounds | Filled | Blocks p50 / p90 / min | Seconds p50 |
 |---|---|---|---|---|
 | **Insomniac (on-chain, no bot)** | 132 | 126/132 | **7 / 10 / 4** | **1.4 s** |
-| Keeper bot (off-chain) | 70 | 70/70 | 10 / 11 / 8 | 2.0 s |
+| Keeper bot, Base Sepolia | 70 | 70/70 | 10 / 11 / 8 | 2.0 s |
 
 The bot was run twice, six days apart (20 and 50 rounds), and landed on the same p50 / p90 / min both times.
 
@@ -266,10 +327,10 @@ Every tx for each run: [`deployments/tx-proofs.md`](deployments/tx-proofs.md).
 | Trailing stops can't be moved too far | A raise is computed from the **live** tick, so a stop never moves further than the price justifies | Live v4.1 run |
 | Benign failures don't revert | A reverted callback is still billed and is invisible to the reactive side, so the executor reports misses as events instead | Design + tests |
 | Re-centring is atomic | Self-call wrapped in `try`; balances measured against a baseline, so other users' deposits are never touched | Fork tests on real v4 |
-| Bounded gas | ≤ 25 rules per pool, ≤ 3 callbacks per swap; the re-centre's gas is asserted to fit its callback budget | Tests |
+| Bounded gas | ≤ 25 rules per pool per shard, ≤ 2 callbacks per swap or cron tick (v6), ≤ 25 queued retries; the re-centre's gas is asserted to fit its callback budget | Tests |
 | Timers use time, not blocks | `block.timestamp` for every window and timeout (Base produces a block every 200 ms) | Code |
 
-**Tests and static analysis:** 119 Foundry tests including random-order invariant fuzzing, **34/34 mutants killed**
+**Tests and static analysis:** 132 Foundry tests including random-order invariant fuzzing, **34/34 mutants killed** (on v5)
 ([`results/mutants.md`](results/mutants.md)), **93% line / 75% branch coverage**
 ([`results/coverage.md`](results/coverage.md)), run in CI on every push. Slither reports 73 results, none exploitable;
 each is triaged in [`results/slither-triage.md`](results/slither-triage.md).
@@ -308,11 +369,14 @@ Full copy-paste guide: **[`docs/setup.md`](docs/setup.md)**. In short:
 
 ```bash
 git clone --recursive https://github.com/hari-hara-sudharsan/Insomniac && cd Insomniac
-./tw.sh test                       # 93 Foundry tests (unit + fork tests against real Uniswap v4)
+./tw.sh test                       # 132 Foundry tests (unit + fork tests against real Uniswap v4)
+node verify.mjs                    # re-check every README number from public RPCs, no keys
+python analysis/replay_crash.py    # the 10 Oct 2025 crash on real Base v4 swaps (cached Quoter answers)
 ./tw.sh rehearse                   # free local rehearsal on a fork, no wallet needed
 cp .env.example .env               # add a testnet-only PRIVATE_KEY
 CHAIN=base ./tw.sh demo-pool       # tokens + v4 pool + liquidity
-./tw.sh deploy-parallax            # reactive on Lasna + executors on Base and Unichain
+./tw.sh deploy-insomniac           # reactive on Lasna + executors on Base and Unichain
+CHAIN=base ./tw.sh deploy-registry # v6 shard registry
 CHAIN=base ./tw.sh bench 30        # reproduce the benchmark
 CHAIN=base ./tw.sh keeper 20       # reproduce the keeper-bot baseline
 cd web && npm install && npm run dev   # dashboard on http://localhost:3000
@@ -322,8 +386,10 @@ cd web && npm install && npm run dev   # dashboard on http://localhost:3000
 
 ## 9. Known limitations
 
-- **Testnet only, not audited.** The tokens are mocks and the demo pool holds our own liquidity. The pool itself is
-  real Uniswap v4.
+- **Testnet only, not audited. No real money has gone through Insomniac.** The live loops run on testnets with mock
+  tokens in a real Uniswap v4 pool. To measure value on a real market we replayed the 10 Oct 2025 crash from Base
+  mainnet's own swaps and priced every trade with Uniswap's Quoter ([`results/crash-replay.md`](results/crash-replay.md)).
+  That is a replay of real data, not a mainnet run.
 - **Market sells.** A gap through the stop fills at the gapped price, or skips if that is worse than your slippage cap.
   It never fills at a price you didn't allow.
 - **No pure cross-chain signal** (Base price → act on Unichain), by design: an executor can't re-validate a remote
@@ -337,9 +403,13 @@ cd web && npm install && npm run dev   # dashboard on http://localhost:3000
   anyone can call `executor.resync(ruleId)` after a pause to re-announce a rule's state.
 - **Vault deposits:** since vault v3, deposits mint shares pro rata to what the vault already holds, so a sandwiched
   deposit can't mint extra shares. Only the very first deposit into an empty vault is priced at spot.
-- **Retries wait for the next swap.** If a callback fails or is skipped, the rule is marked pending for
-  `PENDING_TIMEOUT` (120 s) and re-checked on the first swap after that. There is no timer-driven retry, so on a pool
-  with no trading a stuck rule waits for the next trade (which is also the only moment its price can change).
+- **Timer-driven retry is v6, not live yet.** The deployed v5 re-checks a stuck rule only on the next swap. v6 (in
+  this repo, tested on a fork of real v4) retries on Reactive's `Cron10` tick with no trade needed, every ≥ 30 s,
+  at most 5 times. Its live deployment is pending (see [Status](#status-of-v6)).
+- **25 rules per pool, per shard.** Each reactive contract checks at most 25 rules per pool so every `react()` stays
+  bounded. v6 scales out instead of up: `InsomniacRegistry` spreads rules over independent shards (tested: 30 rules
+  on one pool across two shards, all filled). v6 also fires at most 2 callbacks per swap (v5: 3) to keep the cron
+  subscription inside the gas cap; the rest fire on the next swap or tick.
 - **Vault scope:** one pool, one range width and fixed tuning (±3%, a 2% breaker, 60 s). A fast round trip can leave it
   behind a passive LP.
 

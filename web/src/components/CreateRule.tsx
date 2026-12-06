@@ -7,7 +7,7 @@ import { useAccount, useReadContract } from "wagmi";
 import { usePool } from "@/hooks/usePool";
 import { useTxFlow, type Step } from "@/hooks/useTxFlow";
 import { useBalances } from "@/hooks/useBalances";
-import { mockErc20Abi, positionManagerAbi, parallaxExecutorAbi } from "@/lib/abis";
+import { mockErc20Abi, positionManagerAbi, insomniacExecutorAbi } from "@/lib/abis";
 import { chainClients } from "@/lib/clients";
 import { useChain } from "@/hooks/useChain";
 import { WETH_DECIMALS, WETH_IS_CURRENCY0, poolKeyOf, type ChainDeployment } from "@/lib/deployment";
@@ -121,7 +121,7 @@ function PriceRuleForm({ kind }: { kind: "stop" | "take" }) {
       label: isStop ? "Arm stop-loss" : "Arm take-profit",
       request: {
         address: chain.executor,
-        abi: parallaxExecutorAbi,
+        abi: insomniacExecutorAbi,
         functionName: "createRule",
         args: [poolKeyOf(chain), isStop ? 0 : 1, WETH_IS_CURRENCY0, bounds.lower, bounds.upper, amountIn, slippage],
         chainId: chain.chainId,
@@ -279,7 +279,7 @@ function TrailingForm() {
       label: "Arm trailing stop",
       request: {
         address: chain.executor,
-        abi: parallaxExecutorAbi,
+        abi: insomniacExecutorAbi,
         functionName: "createTrailingStop",
         args: [poolKeyOf(chain), WETH_IS_CURRENCY0, WETH_IS_CURRENCY0, trail, amountIn, slippage],
         chainId: chain.chainId,
@@ -424,7 +424,7 @@ function RangeGuardForm() {
     }
     steps.push({
       label: "Arm range guard",
-      request: { address: chain.executor, abi: parallaxExecutorAbi, functionName: "createRangeGuard", args: [positionId, slippage, recenter], chainId: chain.chainId },
+      request: { address: chain.executor, abi: insomniacExecutorAbi, functionName: "createRangeGuard", args: [positionId, slippage, recenter], chainId: chain.chainId },
     });
     await flow.run(steps);
   }

@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { encodeEventTopics, type Address, type Hex } from "viem";
-import { parallaxExecutorAbi, parallaxVaultAbi } from "@/lib/abis";
+import { insomniacExecutorAbi, insomniacVaultAbi } from "@/lib/abis";
 import { chainClients } from "@/lib/clients";
 import { CHAIN_LIST, DEPLOYER, VAULT, CHAINS, type ChainKey } from "@/lib/deployment";
 
@@ -11,8 +11,8 @@ import { CHAIN_LIST, DEPLOYER, VAULT, CHAINS, type ChainKey } from "@/lib/deploy
  * depositors, excluding the deployer (which runs the scripted demo). Counted from on-chain logs via the
  * Blockscout API, so anyone can recompute it.
  */
-const RULE_CREATED = encodeEventTopics({ abi: parallaxExecutorAbi, eventName: "RuleCreated" })[0];
-const DEPOSITED = encodeEventTopics({ abi: parallaxVaultAbi, eventName: "Deposited" })[0];
+const RULE_CREATED = encodeEventTopics({ abi: insomniacExecutorAbi, eventName: "RuleCreated" })[0];
+const DEPOSITED = encodeEventTopics({ abi: insomniacVaultAbi, eventName: "Deposited" })[0];
 
 type ScoutLog = { topics: (Hex | null)[] };
 

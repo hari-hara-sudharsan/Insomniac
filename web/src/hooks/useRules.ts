@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import type { Address } from "viem";
-import { parallaxExecutorAbi, parallaxReactiveAbi } from "@/lib/abis";
+import { insomniacExecutorAbi, insomniacReactiveAbi } from "@/lib/abis";
 import { chainClients, lasnaClient } from "@/lib/clients";
 import { REACTIVE, type ChainDeployment } from "@/lib/deployment";
 
@@ -36,12 +36,12 @@ export function useRules(owner: Address | undefined, chain: ChainDeployment) {
     refetchInterval: 3_000,
     queryFn: async (): Promise<RuleView[]> => {
       const client = chainClients[chain.key];
-      const next = await client.readContract({ address: chain.executor, abi: parallaxExecutorAbi, functionName: "nextRuleId" });
+      const next = await client.readContract({ address: chain.executor, abi: insomniacExecutorAbi, functionName: "nextRuleId" });
       const ids = Array.from({ length: Number(next) - 1 }, (_, i) => BigInt(i + 1));
       if (!ids.length) return [];
       const rules = await client.multicall({
         allowFailure: false,
-        contracts: ids.map((id) => ({ address: chain.executor, abi: parallaxExecutorAbi, functionName: "getRule" as const, args: [id] as const })),
+        contracts: ids.map((id) => ({ address: chain.executor, abi: insomniacExecutorAbi, functionName: "getRule" as const, args: [id] as const })),
       });
 
       const mine = rules
@@ -55,7 +55,7 @@ export function useRules(owner: Address | undefined, chain: ChainDeployment) {
             try {
               const m = await lasnaClient.readContract({
                 address: REACTIVE.address,
-                abi: parallaxReactiveAbi,
+                abi: insomniacReactiveAbi,
                 functionName: "mirror",
                 args: [BigInt(chain.chainId), id],
               });

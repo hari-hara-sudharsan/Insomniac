@@ -22,11 +22,12 @@ import {Actions} from "@uniswap/v4-periphery/src/libraries/Actions.sol";
 import {IAllowanceTransfer} from "permit2/src/interfaces/IAllowanceTransfer.sol";
 import {IERC721} from "forge-std/interfaces/IERC721.sol";
 
-import {ParallaxExecutor} from "../src/ParallaxExecutor.sol";
-import {ParallaxTryout} from "../src/ParallaxTryout.sol";
-import {ParallaxReactive} from "../src/ParallaxReactive.sol";
+import {InsomniacExecutor} from "../src/InsomniacExecutor.sol";
+import {InsomniacTryout} from "../src/InsomniacTryout.sol";
+import {InsomniacReactive} from "../src/InsomniacReactive.sol";
+import {InsomniacRegistry} from "../src/InsomniacRegistry.sol";
 import {V4LiquidityOps} from "../src/base/V4LiquidityOps.sol";
-import {IParallaxExecutor} from "../src/interfaces/IParallaxExecutor.sol";
+import {IInsomniacExecutor} from "../src/interfaces/IInsomniacExecutor.sol";
 import {Rule, RuleType, RuleStatus, SkipReason, NO_LOWER, NO_UPPER} from "../src/libraries/RuleTypes.sol";
 import {MockERC20} from "../src/mocks/MockERC20.sol";
 import {PoolMath} from "../src/libraries/PoolMath.sol";
@@ -36,7 +37,7 @@ import {MockSystemContract} from "./mocks/MockSystemContract.sol";
 ///         PoolManager and the REAL Reactive Callback Proxy address (we impersonate it, exactly as
 ///         Reactive Network's signer would call through it).
 /// @dev Needs network access. RPC: $UNICHAIN_SEPOLIA_RPC (defaults to the public endpoint).
-contract ParallaxForkTest is Test {
+contract InsomniacForkTest is Test {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
 
@@ -59,8 +60,8 @@ contract ParallaxForkTest is Test {
     bytes32 poolId;
     bool wethIs0;
 
-    ParallaxReactive reactive;
-    ParallaxExecutor executor;
+    InsomniacReactive reactive;
+    InsomniacExecutor executor;
     MockSystemContract sys;
 
     address alice = makeAddr("alice");
@@ -93,8 +94,8 @@ contract ParallaxForkTest is Test {
         // Mock Omni system contract, then the real deployment order: Reactive → Executor → setExecutor.
         vm.etch(SYSTEM, address(new MockSystemContract()).code);
         sys = MockSystemContract(payable(SYSTEM));
-        reactive = new ParallaxReactive();
-        executor = new ParallaxExecutor(IPayable(payable(CALLBACK_PROXY)), address(reactive), PM, POSM);
+        reactive = new InsomniacReactive();
+        executor = new InsomniacExecutor(IPayable(payable(CALLBACK_PROXY)), address(reactive), PM, POSM);
         reactive.addChain(CHAIN, address(PM), address(executor));
 
         weth.mint(alice, 100 ether);
@@ -147,7 +148,7 @@ contract ParallaxForkTest is Test {
         vm.stopPrank();
     }
 
-    /// @dev Alice's LP position on [tick-600, tick+600) (rounded to spacing), guarded by Parallax.
+    /// @dev Alice's LP position on [tick-600, tick+600) (rounded to spacing), guarded by Insomniac.
     function _createRangeGuard() internal returns (uint256 ruleId, uint256 positionId, int24 tl, int24 tu) {
         tl = PoolMath.floorToSpacing(_tick(), 60) - 600;
         tu = PoolMath.floorToSpacing(_tick(), 60) + 600;
@@ -231,24 +232,24 @@ contract ParallaxForkTest is Test {
     function test_createRule_rejectsTriggerAlreadyHit() public {
         int24 t = _tick();
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.TriggerAlreadyHit.selector, t));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.TriggerAlreadyHit.selector, t));
         executor.createRule(key, RuleType.STOP_LOSS, wethIs0, t + 60, NO_UPPER, 1 ether, 100); // tick <= t+60 now
     }
 
     function test_createRule_validatesInputs() public {
         (bool z, int24 lower, int24 upper) = _stopLossParams();
         vm.startPrank(alice);
-        vm.expectRevert(ParallaxExecutor.ZeroAmount.selector);
+        vm.expectRevert(InsomniacExecutor.ZeroAmount.selector);
         executor.createRule(key, RuleType.STOP_LOSS, z, lower, upper, 0, 100);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.SlippageTooHigh.selector, 2001, 2000));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.SlippageTooHigh.selector, 2001, 2000));
         executor.createRule(key, RuleType.STOP_LOSS, z, lower, upper, 1 ether, 2001);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.SlippageTooLow.selector, 10, 50));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.SlippageTooLow.selector, 10, 50));
         executor.createRule(key, RuleType.STOP_LOSS, z, lower, upper, 1 ether, 10);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.UnsupportedRuleType.selector, RuleType.RANGE_GUARD));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.UnsupportedRuleType.selector, RuleType.RANGE_GUARD));
         executor.createRule(key, RuleType.RANGE_GUARD, z, lower, upper, 1 ether, 100);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.InvalidBounds.selector, NO_LOWER, NO_UPPER));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.InvalidBounds.selector, NO_LOWER, NO_UPPER));
         executor.createRule(key, RuleType.STOP_LOSS, z, NO_LOWER, NO_UPPER, 1 ether, 100);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.InvalidBounds.selector, int24(100), int24(-100)));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.InvalidBounds.selector, int24(100), int24(-100)));
         executor.createRule(key, RuleType.STOP_LOSS, z, 100, -100, 1 ether, 100);
         vm.stopPrank();
     }
@@ -265,11 +266,11 @@ contract ParallaxForkTest is Test {
 
     function test_cancelRule_onlyOwner_onlyOnce() public {
         uint256 id = _createStopLoss(1 ether, 100);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.NotRuleOwner.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.NotRuleOwner.selector, id));
         executor.cancelRule(id);
         vm.startPrank(alice);
         executor.cancelRule(id);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.RuleNotActive.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.RuleNotActive.selector, id));
         executor.cancelRule(id);
         vm.stopPrank();
     }
@@ -323,7 +324,7 @@ contract ParallaxForkTest is Test {
         Vm.Log[] memory logs = vm.getRecordedLogs();
         bool sawExecuted;
         for (uint256 i; i < logs.length; ++i) {
-            if (logs[i].topics[0] == IParallaxExecutor.RuleExecuted.selector) sawExecuted = true;
+            if (logs[i].topics[0] == IInsomniacExecutor.RuleExecuted.selector) sawExecuted = true;
         }
         assertTrue(sawExecuted);
     }
@@ -335,7 +336,7 @@ contract ParallaxForkTest is Test {
         assertFalse(executor.isTriggered(id));
 
         vm.expectEmit(true, false, false, false, address(executor));
-        emit IParallaxExecutor.RuleSkipped(id, SkipReason.CONDITION_NOT_MET, 0, 0);
+        emit IInsomniacExecutor.RuleSkipped(id, SkipReason.CONDITION_NOT_MET, 0, 0);
         _callbackFromProxy(id);
 
         assertEq(weth.balanceOf(address(executor)), 1 ether, "funds untouched");
@@ -349,7 +350,7 @@ contract ParallaxForkTest is Test {
         uint256 usdcAfterFirst = usdc.balanceOf(alice);
 
         vm.expectEmit(true, false, false, false, address(executor));
-        emit IParallaxExecutor.RuleSkipped(id, SkipReason.NOT_ACTIVE, 0, 0);
+        emit IInsomniacExecutor.RuleSkipped(id, SkipReason.NOT_ACTIVE, 0, 0);
         _callbackFromProxy(id);
         assertEq(usdc.balanceOf(alice), usdcAfterFirst);
     }
@@ -361,7 +362,7 @@ contract ParallaxForkTest is Test {
         _crash(30 ether);
 
         vm.expectEmit(true, false, false, false, address(executor));
-        emit IParallaxExecutor.RuleSkipped(id, SkipReason.ACTION_FAILED, 0, 0);
+        emit IInsomniacExecutor.RuleSkipped(id, SkipReason.ACTION_FAILED, 0, 0);
         _callbackFromProxy(id);
 
         assertEq(weth.balanceOf(address(executor)), 60 ether, "deposit intact");
@@ -375,7 +376,7 @@ contract ParallaxForkTest is Test {
         executor.cancelRule(id);
         _crash(30 ether);
         vm.expectEmit(true, false, false, false, address(executor));
-        emit IParallaxExecutor.RuleSkipped(id, SkipReason.NOT_ACTIVE, 0, 0);
+        emit IInsomniacExecutor.RuleSkipped(id, SkipReason.NOT_ACTIVE, 0, 0);
         _callbackFromProxy(id);
     }
 
@@ -385,9 +386,9 @@ contract ParallaxForkTest is Test {
         int24 t = _tick();
         bool z = wethIs0;
         vm.startPrank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.TriggerAlreadyHit.selector, t));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.TriggerAlreadyHit.selector, t));
         executor.createRule(key, RuleType.STOP_LOSS, z, t, NO_UPPER, 1 ether, 100);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.TriggerAlreadyHit.selector, t));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.TriggerAlreadyHit.selector, t));
         executor.createRule(key, RuleType.TAKE_PROFIT, z, NO_LOWER, t, 1 ether, 100);
         // One tick away is not yet hit.
         uint256 id = executor.createRule(key, RuleType.STOP_LOSS, z, t - 1, NO_UPPER, 1 ether, 100);
@@ -400,7 +401,7 @@ contract ParallaxForkTest is Test {
         uint256 id = _createStopLoss(1 ether, 100);
         Rule memory r = executor.getRule(id);
         vm.expectEmit(true, true, true, true, address(executor));
-        emit IParallaxExecutor.RuleCreated(
+        emit IInsomniacExecutor.RuleCreated(
             id, alice, r.poolId, r.ruleType, r.lowerTick, r.upperTick, r.zeroForOne, r.amountIn, r.positionId, r.trailTicks
         );
         vm.prank(address(0xCAFE)); // permissionless
@@ -409,10 +410,10 @@ contract ParallaxForkTest is Test {
         vm.prank(alice);
         executor.cancelRule(id);
         vm.expectEmit(true, false, false, true, address(executor));
-        emit IParallaxExecutor.RuleSettled(id, RuleStatus.CANCELLED);
+        emit IInsomniacExecutor.RuleSettled(id, RuleStatus.CANCELLED);
         executor.resync(id);
 
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.RuleNotActive.selector, 999));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.RuleNotActive.selector, 999));
         executor.resync(999);
     }
 
@@ -430,7 +431,7 @@ contract ParallaxForkTest is Test {
 
         uint256 usdcBefore = usdc.balanceOf(alice);
         vm.expectEmit(true, false, false, true, address(executor));
-        emit IParallaxExecutor.PanicRequested(alice, 3, 0);
+        emit IInsomniacExecutor.PanicRequested(alice, 3, 0);
         vm.prank(alice);
         (uint256 closed, uint256 remaining) = executor.panic();
 
@@ -506,7 +507,7 @@ contract ParallaxForkTest is Test {
         executor.panicExit(address(0xBAD), alice);
 
         vm.expectEmit(true, false, false, true, address(executor));
-        emit IParallaxExecutor.PanicExecuted(alice, 1, 0);
+        emit IInsomniacExecutor.PanicExecuted(alice, 1, 0);
         vm.prank(CALLBACK_PROXY);
         executor.panicExit(address(reactive), alice);
         assertEq(uint8(executor.getRule(id).status), uint8(RuleStatus.EXECUTED));
@@ -542,7 +543,7 @@ contract ParallaxForkTest is Test {
 
     /// @dev Zero-setup judge path: a wallet with no tokens arms a stop, crashes the price, and Reactive does the rest.
     function test_fullLoop_tryout() public {
-        ParallaxTryout tryout = new ParallaxTryout(executor, SWAP_ROUTER, key, weth, usdc);
+        InsomniacTryout tryout = new InsomniacTryout(executor, SWAP_ROUTER, key, weth, usdc);
         address visitor = makeAddr("visitor");
         int24 home = _tick();
 
@@ -554,7 +555,7 @@ contract ParallaxForkTest is Test {
         assertEq(tryout.armedBy(id), visitor);
 
         vm.prank(address(0xBAD));
-        vm.expectRevert(abi.encodeWithSelector(ParallaxTryout.NotYours.selector, id));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacTryout.NotYours.selector, id));
         tryout.crash(id);
 
         vm.recordLogs();
@@ -572,7 +573,7 @@ contract ParallaxForkTest is Test {
 
         uint256 readyAt = block.timestamp + tryout.COOLDOWN(); // read before the prank: a call would consume it
         vm.prank(visitor);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxTryout.Cooldown.selector, readyAt));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacTryout.Cooldown.selector, readyAt));
         tryout.arm();
         vm.warp(readyAt);
         vm.prank(visitor);
@@ -583,7 +584,7 @@ contract ParallaxForkTest is Test {
     ///      Chain B is a second executor on this fork, registered under Base Sepolia's chain id.
     function test_fullLoop_panicAcrossTwoChains() public {
         uint256 chainB = 84532;
-        ParallaxExecutor execB = new ParallaxExecutor(IPayable(payable(CALLBACK_PROXY)), address(reactive), PM, POSM);
+        InsomniacExecutor execB = new InsomniacExecutor(IPayable(payable(CALLBACK_PROXY)), address(reactive), PM, POSM);
         reactive.addChain(chainB, address(PM), address(execB));
         vm.prank(alice);
         weth.approve(address(execB), type(uint256).max);
@@ -744,7 +745,7 @@ contract ParallaxForkTest is Test {
     function test_rangeGuard_rejectsSomeoneElsesPosition() public {
         int24 base = PoolMath.floorToSpacing(_tick(), 60);
         uint256 positionId = _mintPositionForAlice(base - 600, base + 600, 1e15);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.NotPositionOwner.selector, positionId));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.NotPositionOwner.selector, positionId));
         executor.createRangeGuard(positionId, 100, false);
     }
 
@@ -753,7 +754,7 @@ contract ParallaxForkTest is Test {
         uint256 positionId = _mintPositionForAlice(base + 600, base + 1200, 1e15);
         vm.startPrank(alice);
         IERC721(address(POSM)).approve(address(executor), positionId);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.TriggerAlreadyHit.selector, _tick()));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.TriggerAlreadyHit.selector, _tick()));
         executor.createRangeGuard(positionId, 100, false);
         vm.stopPrank();
     }
@@ -770,7 +771,7 @@ contract ParallaxForkTest is Test {
         (uint256 id, uint256 positionId,,) = _createRangeGuard();
         _crash(0.5 ether); // small move, still inside [tl, tu)
         vm.expectEmit(true, false, false, false, address(executor));
-        emit IParallaxExecutor.RuleSkipped(id, SkipReason.CONDITION_NOT_MET, 0, 0);
+        emit IInsomniacExecutor.RuleSkipped(id, SkipReason.CONDITION_NOT_MET, 0, 0);
         _callbackFromProxy(id);
         assertEq(IERC721(address(POSM)).ownerOf(positionId), address(executor));
     }
@@ -876,7 +877,7 @@ contract ParallaxForkTest is Test {
 
         _crash(2 ether); // a little down: raising now would LOOSEN the stop, so it must not move
         vm.expectEmit(true, false, false, true, address(executor));
-        emit IParallaxExecutor.RuleUpdated(id, executor.getRule(id).lowerTick, executor.getRule(id).upperTick);
+        emit IInsomniacExecutor.RuleUpdated(id, executor.getRule(id).lowerTick, executor.getRule(id).upperTick);
         _raiseFromProxy(id);
         assertEq(_stopTick(id), raised, "unchanged");
     }
@@ -906,9 +907,9 @@ contract ParallaxForkTest is Test {
     function test_trailing_validation() public {
         int24 t = _tick(); // read first: an external call would consume expectRevert
         vm.startPrank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.InvalidTrail.selector, int24(5)));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.InvalidTrail.selector, int24(5)));
         executor.createTrailingStop(key, wethIs0, wethIs0, 5, 1 ether, 300);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.UnsupportedRuleType.selector, RuleType.TRAILING_STOP));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.UnsupportedRuleType.selector, RuleType.TRAILING_STOP));
         executor.createRule(key, RuleType.TRAILING_STOP, wethIs0, t - 100, NO_UPPER, 1 ether, 300);
         vm.stopPrank();
     }
@@ -1015,7 +1016,7 @@ contract ParallaxForkTest is Test {
     function test_recenter_stepIsNotCallableFromOutside() public {
         (uint256 id,,,) = _createRecenterGuard();
         int24 t = _tick(); // read first: an external call would consume expectRevert
-        vm.expectRevert(ParallaxExecutor.NotSelf.selector);
+        vm.expectRevert(InsomniacExecutor.NotSelf.selector);
         executor.recenterSelf(id, key, t);
     }
 
@@ -1023,7 +1024,7 @@ contract ParallaxForkTest is Test {
         (uint256 id, uint256 oldPos,,) = _createRecenterGuard();
         _crash(0.5 ether); // small move, still in range
         vm.expectEmit(true, false, false, false, address(executor));
-        emit IParallaxExecutor.RuleSkipped(id, SkipReason.CONDITION_NOT_MET, 0, 0);
+        emit IInsomniacExecutor.RuleSkipped(id, SkipReason.CONDITION_NOT_MET, 0, 0);
         _callbackFromProxy(id);
         assertEq(uint8(executor.getRule(id).status), uint8(RuleStatus.ACTIVE));
         assertEq(IERC721(address(POSM)).ownerOf(oldPos), address(executor), "position untouched");
@@ -1061,7 +1062,7 @@ contract ParallaxForkTest is Test {
     function test_raiseTrail_fitsTheProxyGasBudget() public {
         uint256 id = _createTrailing(200);
         _pump(60_000e6);
-        bytes memory payload = abi.encodeCall(IParallaxExecutor.raiseTrail, (address(reactive), id, _tick()));
+        bytes memory payload = abi.encodeCall(IInsomniacExecutor.raiseTrail, (address(reactive), id, _tick()));
 
         uint256 snap = vm.snapshotState();
         vm.cool(address(executor));
@@ -1087,7 +1088,173 @@ contract ParallaxForkTest is Test {
         PoolKey memory fakeKey = PoolKey(Currency.wrap(c0), Currency.wrap(c1), 3000, 60, IHooks(address(0)));
         PM.initialize(fakeKey, TickMath.getSqrtPriceAtTick(0));
         vm.prank(alice);
-        vm.expectRevert(abi.encodeWithSelector(ParallaxExecutor.TokenHasNoCode.selector, fake));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacExecutor.TokenHasNoCode.selector, fake));
         executor.createRule(fakeKey, RuleType.STOP_LOSS, true, -100, NO_UPPER, 1 ether, 300);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  v6: timer-driven retry on real Uniswap v4
+    // ════════════════════════════════════════════════════════════════════════
+
+    /// @dev The case v5 could not handle: a stop trips during a crash but its sale fails the slippage cap
+    ///      (thin liquidity). Then liquidity arrives and NO ONE TRADES. v5 would wait for the next swap;
+    ///      v6's Cron10 tick retries on its own and the sale fills.
+    function test_fullLoop_cronRetriesAStuckStop_withoutAnyTrade() public {
+        weth.mint(alice, 60 ether);
+        vm.recordLogs();
+        uint256 id = _createStopLoss(60 ether, 50); // 60 WETH into a ~180 WETH pool: >0.5% impact, the sale fails
+        _deliverRecorded(1);
+
+        vm.recordLogs();
+        _crash(30 ether);
+        _deliverRecorded(2);
+        assertEq(sys.callbackCount(), 1, "crash fired the stop");
+        _deliverCallback(0); // → RuleSkipped(ACTION_FAILED) → re-armed, still queued for a timer retry
+        assertEq(uint8(executor.getRule(id).status), uint8(RuleStatus.ACTIVE), "sale refused by the slippage cap");
+        assertEq(reactive.retryQueue().length, 1);
+
+        // Deep liquidity arrives (ModifyLiquidity, not a Swap: nothing a v5 reactive contract would react to).
+        deal(address(weth), address(this), 2_000_000 ether); // beyond the faucet cap, so set balances directly
+        deal(address(usdc), address(this), 6_000_000_000e6);
+        LP_ROUTER.modifyLiquidity(
+            key, ModifyLiquidityParams({tickLower: -887220, tickUpper: 887220, liquidityDelta: 1e18, salt: 0}), ""
+        );
+        assertTrue(executor.isTriggered(id), "price still past the stop");
+
+        // Before RETRY_INTERVAL a tick does nothing; after it, the tick alone re-requests the sale.
+        IReactive.LogRecord memory tick;
+        tick.chainId = block.chainid;
+        tick.contractAddress = 0x0000000000000000000000000000000000fffFfF;
+        tick.topic0 = reactive.CRON_TOPIC0();
+        tick.opCode = 1;
+        tick.data = abi.encode(block.number);
+        vm.prank(SYSTEM);
+        reactive.react(tick);
+        assertEq(sys.callbackCount(), 1);
+
+        vm.warp(block.timestamp + reactive.RETRY_INTERVAL());
+        vm.prank(SYSTEM);
+        reactive.react(tick);
+        assertEq(sys.callbackCount(), 2, "cron retried with no trade");
+
+        uint256 usdcBefore = usdc.balanceOf(alice);
+        _deliverCallback(1);
+        assertEq(uint8(executor.getRule(id).status), uint8(RuleStatus.EXECUTED), "filled on the retry");
+        assertGt(usdc.balanceOf(alice), usdcBefore);
+        assertEq(reactive.retryQueue().length, 0, "queue drained");
+        assertEq(reactive.rulesOf(CHAIN, poolId).length, 0);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
+    //  v6: shards, past the 25-rules-per-pool cap
+    // ════════════════════════════════════════════════════════════════════════
+
+    /// @dev Delivers recorded logs to every shard: pool swaps to all, executor events to that executor's reactive.
+    function _deliverToShards(InsomniacReactive[2] memory rs, InsomniacExecutor[2] memory es, uint256 txHash) internal {
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i; i < logs.length; ++i) {
+            bool fromPool = logs[i].emitter == address(PM) && logs[i].topics[0] == bytes32(reactive.SWAP_TOPIC0())
+                && logs[i].topics[1] == poolId;
+            for (uint256 k; k < 2; ++k) {
+                if (!fromPool && logs[i].emitter != address(es[k])) continue;
+                vm.prank(SYSTEM);
+                rs[k].react(_toRecord(logs[i], txHash));
+            }
+        }
+    }
+
+    /// @dev Runs every callback requested since `from`, as the Callback Proxy would, and feeds the logs back.
+    function _runCallbacks(uint256 from, InsomniacReactive[2] memory rs, InsomniacExecutor[2] memory es)
+        internal
+        returns (uint256 next)
+    {
+        next = sys.callbackCount();
+        for (uint256 i = from; i < next; ++i) {
+            MockSystemContract.CallbackReq memory cb = sys.callbackAt(i);
+            bytes memory payload = cb.payload;
+            address injected = cb.sender; // Reactive Network injects the requesting reactive contract
+            assembly {
+                mstore(add(payload, 36), injected)
+            }
+            vm.recordLogs();
+            vm.prank(CALLBACK_PROXY);
+            (bool ok,) = cb.recipient.call{gas: cb.gasLimit - PROXY_OVERHEAD}(payload);
+            assertTrue(ok, "callback ok");
+            _deliverToShards(rs, es, uint256(keccak256(abi.encode("cb", i))));
+        }
+    }
+
+    function test_shards_30RulesOnOnePool_allFire() public {
+        InsomniacReactive reactiveB = new InsomniacReactive();
+        InsomniacExecutor executorB =
+            new InsomniacExecutor(IPayable(payable(CALLBACK_PROXY)), address(reactiveB), PM, POSM);
+        reactiveB.addChain(CHAIN, address(PM), address(executorB));
+        InsomniacRegistry registry = new InsomniacRegistry();
+        registry.addShard(address(executor), address(reactive));
+        registry.addShard(address(executorB), address(reactiveB));
+        InsomniacReactive[2] memory rs = [reactive, reactiveB];
+        InsomniacExecutor[2] memory es = [executor, executorB];
+
+        vm.prank(alice);
+        weth.approve(address(executorB), type(uint256).max);
+        (bool z, int24 lower, int24 upper) = _stopLossParams();
+
+        // 30 stops on ONE pool: the registry routes the first 25 to shard A and the rest to shard B.
+        vm.recordLogs();
+        uint256[30] memory ids;
+        address[30] memory shardOf;
+        for (uint256 i; i < 30; ++i) {
+            address ex = registry.pick(poolId);
+            vm.prank(alice);
+            ids[i] = InsomniacExecutor(payable(ex)).createRule(key, RuleType.STOP_LOSS, z, lower, upper, 0.1 ether, 100);
+            shardOf[i] = ex;
+        }
+        _deliverToShards(rs, es, 1);
+        assertEq(executor.activeRuleCount(poolId), 25);
+        assertEq(executorB.activeRuleCount(poolId), 5);
+        (uint256 free, uint256 used) = registry.capacity(poolId);
+        assertEq(used, 30);
+        assertEq(free, 20);
+        assertEq(reactive.rulesOf(CHAIN, poolId).length, 25);
+        assertEq(reactiveB.rulesOf(CHAIN, poolId).length, 5);
+        assertEq(registry.shardsOf(alice).length, 2, "Panic Exit knows both shards");
+
+        // One crash reaches BOTH shards; each fires within its own bounded reactive tx.
+        vm.recordLogs();
+        _crash(30 ether);
+        _deliverToShards(rs, es, 2);
+        uint256 n = sys.callbackCount();
+        uint256 fromA;
+        for (uint256 i; i < n; ++i) {
+            if (sys.callbackAt(i).sender == address(reactive)) ++fromA;
+        }
+        assertEq(fromA, 2, "shard A fired its per-swap maximum");
+        assertEq(n - fromA, 2, "shard B fired in parallel");
+
+        // Keep trading lightly below the stops until every rule has filled.
+        uint256 next = _runCallbacks(0, rs, es);
+        for (uint256 round; round < 20 && (executor.activeRuleCount(poolId) + executorB.activeRuleCount(poolId)) > 0; ++round) {
+            vm.recordLogs();
+            _crash(0.01 ether);
+            _deliverToShards(rs, es, 100 + round);
+            next = _runCallbacks(next, rs, es);
+        }
+        for (uint256 i; i < 30; ++i) {
+            assertEq(uint8(InsomniacExecutor(payable(shardOf[i])).getRule(ids[i]).status), uint8(RuleStatus.EXECUTED));
+        }
+        assertEq(reactive.rulesOf(CHAIN, poolId).length + reactiveB.rulesOf(CHAIN, poolId).length, 0);
+    }
+
+    function test_registry_pickRevertsWhenAllFull_andOnlyOwnerAdds() public {
+        InsomniacRegistry registry = new InsomniacRegistry();
+        vm.expectRevert(abi.encodeWithSelector(InsomniacRegistry.NoCapacity.selector, poolId));
+        registry.pick(poolId);
+        registry.addShard(address(executor), address(reactive));
+        assertEq(registry.pick(poolId), address(executor));
+        vm.expectRevert(abi.encodeWithSelector(InsomniacRegistry.AlreadyAdded.selector, address(executor)));
+        registry.addShard(address(executor), address(reactive));
+        vm.prank(alice);
+        vm.expectRevert();
+        registry.addShard(address(0xB), address(0xC));
     }
 }

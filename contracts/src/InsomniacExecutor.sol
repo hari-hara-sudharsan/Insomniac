@@ -27,22 +27,22 @@ import {ERC20} from "solmate/src/tokens/ERC20.sol";
 import {SafeTransferLib} from "solmate/src/utils/SafeTransferLib.sol";
 import {ReentrancyGuard} from "solmate/src/utils/ReentrancyGuard.sol";
 
-import {IParallaxExecutor} from "./interfaces/IParallaxExecutor.sol";
+import {IInsomniacExecutor} from "./interfaces/IInsomniacExecutor.sol";
 import {V4LiquidityOps} from "./base/V4LiquidityOps.sol";
 import {PoolMath} from "./libraries/PoolMath.sol";
 import {Rule, RuleType, RuleStatus, SkipReason, Origin, Execution, NO_LOWER, NO_UPPER} from "./libraries/RuleTypes.sol";
 
-/// @title ParallaxExecutor
-/// @notice Destination-chain half of Parallax. Users register protection rules here:
+/// @title InsomniacExecutor
+/// @notice Destination-chain half of Insomniac. Users register protection rules here:
 ///         • STOP_LOSS / TAKE_PROFIT: deposit tokens; when the price crosses, they are swapped.
 ///         • RANGE_GUARD: hand over a Uniswap v4 LP position; when the price leaves its range (the position
 ///           stops earning fees), the liquidity + fees are withdrawn back to the owner.
-///         ParallaxReactive (on Reactive Network) watches the pool and, the moment a swap crosses a rule,
+///         InsomniacReactive (on Reactive Network) watches the pool and, the moment a swap crosses a rule,
 ///         requests a callback; the Reactive Callback Proxy then calls `execute`, which re-checks the price
 ///         on-chain before acting. No keeper, no server.
 /// @dev Callback gas is billed to THIS contract in native ETH by the Callback Proxy, so keep it funded
 ///      (`receive()` + `coverDebt()`, or `CallbackProxy.depositTo(address(this))`).
-contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor, ReentrancyGuard {
+contract InsomniacExecutor is AbstractCallback, V4LiquidityOps, IInsomniacExecutor, ReentrancyGuard {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
     using PositionInfoLibrary for PositionInfo;
@@ -98,7 +98,7 @@ contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor
     mapping(address owner => uint256[]) internal _ownerRules;
 
     /// @param callbackProxy_ Reactive Callback Proxy on this chain (Unichain Sepolia: 0x775c…66C1).
-    /// @param reactive_ The ParallaxReactive contract on Reactive Network allowed to drive callbacks.
+    /// @param reactive_ The InsomniacReactive contract on Reactive Network allowed to drive callbacks.
     /// @param poolManager_ Uniswap v4 PoolManager on this chain.
     /// @param positionManager_ Uniswap v4 PositionManager on this chain (LP NFTs for RANGE_GUARD).
     constructor(IPayable callbackProxy_, address reactive_, IPoolManager poolManager_, IPositionManager positionManager_)
@@ -164,7 +164,7 @@ contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor
 
     /// @notice Create a trailing stop: sell when the price falls `trailTicks` (≈ bps) behind the best price
     ///         seen since creation. The stop starts at (current tick ∓ trailTicks) and only ever tightens:
-    ///         ParallaxReactive asks for raises as the price improves and this contract verifies each one
+    ///         InsomniacReactive asks for raises as the price improves and this contract verifies each one
     ///         against the live tick (see `raiseTrail`).
     /// @param stopBelow true = the stop sits below the tick (protects a position whose value rises with the
     ///        tick); false = above (the price axis is inverted when your token is currency1).
@@ -269,7 +269,7 @@ contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor
     //  Reactive callback
     // ════════════════════════════════════════════════════════════════════════
 
-    /// @inheritdoc IParallaxExecutor
+    /// @inheritdoc IInsomniacExecutor
     /// @dev Guarded twice, as the Reactive docs require: `onlyServiceProvider` (msg.sender is the
     ///      Callback Proxy) AND `onlyCallbackSender` (the injected first argument is our reactive contract).
     ///      Benign failures do NOT revert; they emit RuleSkipped so the reactive contract can re-arm the
@@ -315,7 +315,7 @@ contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor
         }
     }
 
-    /// @inheritdoc IParallaxExecutor
+    /// @inheritdoc IInsomniacExecutor
     /// @dev Same double guard as `execute`. The new bound is computed from the LIVE tick read here, so a
     ///      raise request can only ever tighten the stop to what the current price justifies.
     function raiseTrail(address reactiveSender, uint256 ruleId, int24 /* observedTick */ )
@@ -354,7 +354,7 @@ contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor
     //  Panic Exit: one transaction closes everything, on every chain
     // ════════════════════════════════════════════════════════════════════════
 
-    /// @notice Close all of your rules, here and (through Reactive) on every other chain Parallax serves.
+    /// @notice Close all of your rules, here and (through Reactive) on every other chain Insomniac serves.
     /// @dev Here: closed in this transaction. Elsewhere: the reactive contract sees PanicRequested and calls
     ///      `panicExit` on each other chain's executor. Swap rules sell at market within their own slippage cap
     ///      (if that fails, the deposit is refunded instead); LP guards withdraw at the current price within their
@@ -364,7 +364,7 @@ contract ParallaxExecutor is AbstractCallback, V4LiquidityOps, IParallaxExecutor
         emit PanicRequested(msg.sender, closed, remaining);
     }
 
-    /// @inheritdoc IParallaxExecutor
+    /// @inheritdoc IInsomniacExecutor
     function panicExit(address reactiveSender, address owner_)
         external
         override

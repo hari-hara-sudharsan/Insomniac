@@ -4,8 +4,11 @@ Every factual claim in the README, with the kind of proof behind it and where to
 can open in an explorer, **test** = a Foundry test, **cmd** = a command you can run, **doc** = our own write-up
 (weakest: you are trusting our reading).
 
-All linked transactions are checked automatically: `node bench/check-links.mjs` asks each chain's public RPC for
-every transaction linked anywhere in the docs (198 of 198 found on 2026-11-21).
+**One command checks all of it:** `node verify.mjs` (or `./tw.sh verify`) re-derives every benchmark round from
+its receipts and from the executor's own `executions(ruleId)` storage, recomputes every percentile, re-asks Uniswap's
+Quoter for every price used in the crash replay, checks that each deployed contract has code and is Sourcify-verified,
+resolves every explorer link in the docs, and compares each number with the sentence in the README that claims it.
+A claim that is missing or disagrees is a FAIL; an unreachable RPC is a SKIP, never a PASS.
 
 ## Speed
 
@@ -70,6 +73,27 @@ every transaction linked anywhere in the docs (198 of 198 found on 2026-11-21).
 | Claim | Proof | Where |
 |---|---|---|
 | ≈ 0.020 lREACT per reactive tx, ≈ 0.06 lREACT per full loop | tx, cmd | [`results/costs.md`](../results/costs.md), from 10 round receipts and live fee parameters |
+
+## v6 (in the code and tested; live deployment pending, see README)
+
+| Claim | Proof | Where |
+|---|---|---|
+| A stuck rule is retried by Reactive's cron, with no trade in its pool | test (fork of real v4) | `test_fullLoop_cronRetriesAStuckStop_withoutAnyTrade`: a 60 WETH stop is refused by its slippage cap during a crash, deep liquidity arrives with no swap, a `Cron10` tick alone re-requests the sale and it fills |
+| The cron subscription exists only while a rule waits for a retry | test | `test_cron_subscribedOnlyWhileARuleAwaitsSettlement`, `test_cron_priceCameBack_dropsRetryAndUnsubscribes` |
+| Retries are bounded: ≥ 30 s apart, ≤ 5 per rule, ≤ 2 per tick, ≤ 25 queued | test | `test_cron_actionFailed_retriesEvery30s_thenGivesUp`, `test_cron_queueIsBounded_andTickCallbacksCapped` |
+| Fake cron ticks (wrong chain, emitter or interval) are ignored | test | `test_cron_spoofedTicksIgnored` |
+| The cron topic is `keccak256("Cron10(uint256)")`, the value in Reactive's docs | test, doc | `test_cron_topicIsCron10`; dev.reactive.network/reactive-contracts "Subscribing To CRON Events" |
+| More than 25 rules on one pool: 30 stops across two shards all fire, both shards in parallel on one crash | test (fork of real v4) | `test_shards_30RulesOnOnePool_allFire` |
+| The registry routes to the first shard with room and knows every shard holding a user's rules | test | `test_shards_30RulesOnOnePool_allFire`, `test_registry_pickRevertsWhenAllFull_andOnlyOwnerAdds` |
+| Worst-case `react()` (25 rules, 2 callbacks, cron subscription) stays under the 900k cap with a pessimistic mock | test | `test_gas_fullPoolSwapStaysFarBelowReactiveCap` (≈ 738k) |
+
+## The 10 Oct 2025 crash, replayed from real Uniswap v4 swaps
+
+| Claim | Proof | Where |
+|---|---|---|
+| The replay uses every `Swap` of the v4 ETH/USDC 0.05% pool on Base mainnet in the window | cmd, tx | `node analysis/fetch_crash_swaps.mjs` (public RPC); pool id recomputed from its key (native ETH, USDC `0x8335…2913`, 500, 10, no hook) |
+| Every trade we model is priced by Uniswap's V4Quoter at the block it would land in | cmd | `python analysis/replay_crash.py`; `node verify.mjs` re-asks the Quoter for every cached answer |
+| Headline numbers | cmd | [`results/crash-replay.md`](../results/crash-replay.md) |
 
 ## Known gaps (stated, not hidden)
 

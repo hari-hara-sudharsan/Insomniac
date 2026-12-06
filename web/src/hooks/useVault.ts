@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { decodeEventLog, toHex, type Address, type Hex } from "viem";
-import { parallaxVaultAbi, parallaxVaultReactiveAbi, stateViewAbi } from "@/lib/abis";
+import { insomniacVaultAbi, insomniacVaultReactiveAbi, stateViewAbi } from "@/lib/abis";
 import { chainClients, lasnaClient } from "@/lib/clients";
 import { CHAINS, VAULT } from "@/lib/deployment";
 import { storedVaultAction } from "@/lib/proofs";
@@ -59,7 +59,7 @@ export function useVaultState(account?: Address) {
     queryKey: ["vault-state", account],
     refetchInterval: 4_000,
     queryFn: async (): Promise<VaultState> => {
-      const v = { address: VAULT.address, abi: parallaxVaultAbi } as const;
+      const v = { address: VAULT.address, abi: insomniacVaultAbi } as const;
       const r = await client.multicall({
         allowFailure: false,
         contracts: [
@@ -111,13 +111,13 @@ async function brainRequests() {
   const out: { tx: Hex; action: VaultAction; originTx: Hex }[] = [];
   try {
     const latest = await lasnaClient.getBlockNumber();
-    const event = parallaxVaultReactiveAbi.find((x) => x.type === "event" && x.name === "VaultActionRequested");
+    const event = insomniacVaultReactiveAbi.find((x) => x.type === "event" && x.name === "VaultActionRequested");
     const CHUNK = 10_000n;
     for (let from = VAULT.brainDeployBlock; from <= latest; from += CHUNK) {
       const to = from + CHUNK - 1n > latest ? latest : from + CHUNK - 1n;
       const logs = await lasnaClient.getLogs({
         address: VAULT.brain,
-        event: event as Extract<(typeof parallaxVaultReactiveAbi)[number], { name: "VaultActionRequested" }>,
+        event: event as Extract<(typeof insomniacVaultReactiveAbi)[number], { name: "VaultActionRequested" }>,
         fromBlock: from,
         toBlock: to,
       });
@@ -143,7 +143,7 @@ export function useVaultHistory() {
       for (const l of logs) {
         let d;
         try {
-          d = decodeEventLog({ abi: parallaxVaultAbi, data: l.data, topics: l.topics.filter(Boolean) as [Hex, ...Hex[]] });
+          d = decodeEventLog({ abi: insomniacVaultAbi, data: l.data, topics: l.topics.filter(Boolean) as [Hex, ...Hex[]] });
         } catch {
           continue; // ERC-20 Transfer etc.
         }

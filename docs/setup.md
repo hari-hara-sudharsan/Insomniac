@@ -53,7 +53,8 @@ Every chain task takes `CHAIN=base` or `CHAIN=unichain` (default). Official addr
 CHAIN=base     ./tw.sh demo-pool      # mock tokens + v4 pool + liquidity on Base Sepolia
 CHAIN=unichain ./tw.sh demo-pool      # …and on Unichain Sepolia
 export LASNA_FLAGS="--legacy --with-gas-price 110000000000"   # Lasna wants legacy gas pricing (base fee 100 gwei)
-./tw.sh deploy-parallax               # ParallaxReactive (Lasna) → executor on each chain → addChain for each
+./tw.sh deploy-insomniac              # InsomniacReactive (Lasna) → executor on each chain → addChain for each
+CHAIN=base ./tw.sh deploy-registry    # v6: shard registry (repeat with CHAIN=unichain)
 CHAIN=base     ./tw.sh deploy-tryout  # the zero-setup judge path (also CHAIN=unichain)
 CHAIN=base     ./tw.sh deploy-vault-all && CHAIN=base ./tw.sh vault-deposit   # optional: the pxLP vault
 ./tw.sh fund-reactive 2ether          # lREACT for reactions (≈ 0.06 per loop, results/costs.md)
@@ -82,7 +83,7 @@ Addresses are saved to `contracts/deployments/<chainId>.json`.
 ## 6. Prove it (each writes its evidence to `results/`)
 
 ```bash
-CHAIN=base ./tw.sh tryout             # one loop through ParallaxTryout: arm → crash → filled, with all 3 hashes
+CHAIN=base ./tw.sh tryout             # one loop through InsomniacTryout: arm → crash → filled, with all 3 hashes
 FROM=base  ./tw.sh panic              # cross-chain Panic Exit: one tx on Base closes your rules on both chains
 CHAIN=base ./tw.sh refusals           # the five safety refusals as real txs → results/REFUSALS.md
 CHAIN=base node bench/burst.mjs 5     # 5 rules crossed by one swap: the 3-callbacks-per-swap cap, then the rest

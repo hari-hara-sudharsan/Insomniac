@@ -5,7 +5,7 @@ import { parseEventLogs, type Hex } from "viem";
 import { useAccount } from "wagmi";
 import { useChain } from "@/hooks/useChain";
 import { useTxFlow } from "@/hooks/useTxFlow";
-import { parallaxExecutorAbi, parallaxReactiveAbi, parallaxTryoutAbi } from "@/lib/abis";
+import { insomniacExecutorAbi, insomniacReactiveAbi, insomniacTryoutAbi } from "@/lib/abis";
 import { chainClients, lasnaClient } from "@/lib/clients";
 import { LINKS, REACTIVE } from "@/lib/deployment";
 import { Button, Chip, Panel, TxLink } from "./ui";
@@ -27,7 +27,7 @@ type Run = {
 const POLL_MS = 600;
 
 /**
- * The zero-setup judge path. ParallaxTryout mints its own demo tokens, so a wallet with only a little gas can run
+ * The zero-setup judge path. InsomniacTryout mints its own demo tokens, so a wallet with only a little gas can run
  * a real loop: arm a funded stop one tick spacing below the price, then crash the price just past it. Reactive
  * Network does everything after that, and this panel follows each hop on its own chain.
  */
@@ -61,7 +61,7 @@ export function TryoutPanel() {
         if (!r.mirrored) {
           const m = await lasnaClient.readContract({
             address: REACTIVE.address,
-            abi: parallaxReactiveAbi,
+            abi: insomniacReactiveAbi,
             functionName: "mirror",
             args: [BigInt(chain.chainId), r.ruleId],
           });
@@ -70,7 +70,7 @@ export function TryoutPanel() {
         if (r.crashTx && !r.reactiveTx) {
           const logs = await lasnaClient.getContractEvents({
             address: REACTIVE.address,
-            abi: parallaxReactiveAbi,
+            abi: insomniacReactiveAbi,
             eventName: "RuleTriggered",
             args: { chainId: BigInt(chain.chainId), ruleId: r.ruleId },
             fromBlock: r.lasnaFrom,
@@ -80,14 +80,14 @@ export function TryoutPanel() {
         if (r.crashTx && !r.callbackTx) {
           const e = (await chainClients[chain.key].readContract({
             address: chain.executor,
-            abi: parallaxExecutorAbi,
+            abi: insomniacExecutorAbi,
             functionName: "executions",
             args: [r.ruleId],
           })) as readonly [bigint, bigint, bigint, bigint];
           if (e[2] > 0n) {
             const [log] = await chainClients[chain.key].getContractEvents({
               address: chain.executor,
-              abi: parallaxExecutorAbi,
+              abi: insomniacExecutorAbi,
               eventName: "RuleExecuted",
               args: { ruleId: r.ruleId },
               fromBlock: e[2],
@@ -113,18 +113,18 @@ export function TryoutPanel() {
     crash.reset();
     const lasnaFrom = await lasnaClient.getBlockNumber().catch(() => 0n);
     const hash = await arm.run([
-      { label: "Arm a stop", request: { address: chain.tryout, abi: parallaxTryoutAbi, functionName: "arm", args: [], chainId: chain.chainId } },
+      { label: "Arm a stop", request: { address: chain.tryout, abi: insomniacTryoutAbi, functionName: "arm", args: [], chainId: chain.chainId } },
     ]);
     if (!hash) return;
     const receipt = await chainClients[chain.key].getTransactionReceipt({ hash });
-    const [ev] = parseEventLogs({ abi: parallaxTryoutAbi, eventName: "Armed", logs: receipt.logs });
+    const [ev] = parseEventLogs({ abi: insomniacTryoutAbi, eventName: "Armed", logs: receipt.logs });
     if (ev) setRun({ ruleId: ev.args.ruleId, armTx: hash, mirrored: false, lasnaFrom });
   }
 
   async function onCrash() {
     if (!run) return;
     const hash = await crash.run([
-      { label: "Crash the price", request: { address: chain.tryout, abi: parallaxTryoutAbi, functionName: "crash", args: [run.ruleId], chainId: chain.chainId } },
+      { label: "Crash the price", request: { address: chain.tryout, abi: insomniacTryoutAbi, functionName: "crash", args: [run.ruleId], chainId: chain.chainId } },
     ]);
     if (!hash) return;
     const receipt = await chainClients[chain.key].getTransactionReceipt({ hash });

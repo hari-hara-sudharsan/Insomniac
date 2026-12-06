@@ -5,7 +5,7 @@ import type { Hex } from "viem";
 import { useAccount, useReadContracts } from "wagmi";
 import { useChain } from "@/hooks/useChain";
 import { useTxFlow } from "@/hooks/useTxFlow";
-import { parallaxExecutorAbi } from "@/lib/abis";
+import { insomniacExecutorAbi } from "@/lib/abis";
 import { chainClients } from "@/lib/clients";
 import { CHAINS, type ChainKey } from "@/lib/deployment";
 import { Button, Panel, TxLink } from "./ui";
@@ -29,7 +29,7 @@ export function PanicPanel() {
     query: { enabled: Boolean(address), refetchInterval: 6000 },
     contracts: [CHAINS.base, CHAINS.unichain].map((c) => ({
       address: c.executor,
-      abi: parallaxExecutorAbi,
+      abi: insomniacExecutorAbi,
       functionName: "activeRulesOf",
       args: [address!],
       chainId: c.chainId,
@@ -48,7 +48,7 @@ export function PanicPanel() {
         from ??= (await client.getBlockNumber()) - 50n;
         const [log] = await client.getContractEvents({
           address: other.executor,
-          abi: parallaxExecutorAbi,
+          abi: insomniacExecutorAbi,
           eventName: "PanicExecuted",
           args: { owner: address },
           fromBlock: from,
@@ -68,7 +68,7 @@ export function PanicPanel() {
     setRemote(undefined);
     setSentAt(undefined);
     const hash = await flow.run([
-      { label: "Panic", request: { address: chain.executor, abi: parallaxExecutorAbi, functionName: "panic", args: [], chainId: chain.chainId } },
+      { label: "Panic", request: { address: chain.executor, abi: insomniacExecutorAbi, functionName: "panic", args: [], chainId: chain.chainId } },
     ]);
     if (hash) {
       setSentAt(Date.now());

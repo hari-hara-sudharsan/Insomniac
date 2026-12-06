@@ -10,19 +10,19 @@ import {TickMath} from "@uniswap/v4-core/src/libraries/TickMath.sol";
 import {SwapParams} from "@uniswap/v4-core/src/types/PoolOperation.sol";
 import {PoolSwapTest} from "@uniswap/v4-core/src/test/PoolSwapTest.sol";
 
-import {ParallaxExecutor} from "./ParallaxExecutor.sol";
+import {InsomniacExecutor} from "./InsomniacExecutor.sol";
 import {MockERC20} from "./mocks/MockERC20.sol";
 import {RuleType, RuleStatus, NO_LOWER, NO_UPPER} from "./libraries/RuleTypes.sol";
 
-/// @title ParallaxTryout
-/// @notice Lets anyone with a little gas run a real Parallax loop in two transactions, with no tokens and no setup:
+/// @title InsomniacTryout
+/// @notice Lets anyone with a little gas run a real Insomniac loop in two transactions, with no tokens and no setup:
 ///           1. `arm()`      a funded stop-loss is placed one tick spacing below the current WETH price;
 ///           2. `crash(id)`  a swap pushes the price just past that line.
 ///         Reactive Network then does the rest on its own: it sees the swap, decides, and calls the executor back,
 ///         which sells the stop. `restore()` moves the price back home so the next visitor starts from the same spot.
 /// @dev Testnet only. It mints the demo pool's open-faucet mock tokens to itself, so it owns the rules it creates
 ///      and keeps their proceeds; `armedBy` records who armed each one. Rate limits use timestamps, not blocks.
-contract ParallaxTryout {
+contract InsomniacTryout {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;
 
@@ -45,7 +45,7 @@ contract ParallaxTryout {
     /// @notice `restore()` acts only once the price has drifted this far from home.
     int24 public constant RESTORE_BAND = 120;
 
-    ParallaxExecutor public immutable EXECUTOR;
+    InsomniacExecutor public immutable EXECUTOR;
     IPoolManager public immutable POOL_MANAGER;
     PoolSwapTest public immutable SWAP_ROUTER;
     MockERC20 public immutable WETH;
@@ -58,7 +58,7 @@ contract ParallaxTryout {
     mapping(address user => uint256 at) public lastArmAt;
     mapping(uint256 day => uint256 count) public armsOnDay;
 
-    constructor(ParallaxExecutor executor_, PoolSwapTest swapRouter_, PoolKey memory key_, MockERC20 weth_, MockERC20 usdc_) {
+    constructor(InsomniacExecutor executor_, PoolSwapTest swapRouter_, PoolKey memory key_, MockERC20 weth_, MockERC20 usdc_) {
         EXECUTOR = executor_;
         POOL_MANAGER = executor_.POOL_MANAGER();
         SWAP_ROUTER = swapRouter_;
@@ -95,7 +95,7 @@ contract ParallaxTryout {
     function crash(uint256 ruleId) external {
         if (armedBy[ruleId] != msg.sender) revert NotYours(ruleId);
         if (EXECUTOR.getRule(ruleId).status != RuleStatus.ACTIVE) revert NotArmed(ruleId);
-        ParallaxExecutorRuleView memory r = _view(ruleId);
+        InsomniacExecutorRuleView memory r = _view(ruleId);
         int24 target = WETH_IS_0 ? r.lowerTick - OVERSHOOT_TICKS : r.upperTick + OVERSHOOT_TICKS;
         int24 before = _tick();
         WETH.mint(address(this), 300 ether);
@@ -120,12 +120,12 @@ contract ParallaxTryout {
 
     // ── internals ──
 
-    struct ParallaxExecutorRuleView {
+    struct InsomniacExecutorRuleView {
         int24 lowerTick;
         int24 upperTick;
     }
 
-    function _view(uint256 ruleId) internal view returns (ParallaxExecutorRuleView memory v) {
+    function _view(uint256 ruleId) internal view returns (InsomniacExecutorRuleView memory v) {
         v.lowerTick = EXECUTOR.getRule(ruleId).lowerTick;
         v.upperTick = EXECUTOR.getRule(ruleId).upperTick;
     }

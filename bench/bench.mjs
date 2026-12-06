@@ -1,11 +1,11 @@
-// Parallax live benchmark: N automated rounds on a real testnet, every leg measured.
+// Insomniac live benchmark: N automated rounds on a real testnet, every leg measured.
 //
 //   CHAIN=base     node bench.mjs 30      (or: CHAIN=base ./tw.sh bench 30 from the repo root)
 //   CHAIN=unichain node bench.mjs 30
 //
 // Each round:
 //   1. create a STOP_LOSS or TAKE_PROFIT (alternating, so the price mean-reverts) 0.5% from spot
-//   2. wait until ParallaxReactive on Lasna has mirrored it
+//   2. wait until InsomniacReactive on Lasna has mirrored it
 //   3. ORIGIN: swap across the trigger (Uniswap v4 PoolSwapTest)
 //   4. wait for the CALLBACK to execute it; read the executor's on-chain Execution record
 //   5. find the REACTIVE tx (RuleTriggered on Lasna)
@@ -109,8 +109,8 @@ function loadEnvKey() {
 const account = privateKeyToAccount(loadEnvKey());
 const dep = JSON.parse(readFileSync(join(ROOT, "contracts/deployments", `${C.chain.id}.json`), "utf8"));
 const lasnaDep = JSON.parse(readFileSync(join(ROOT, "contracts/deployments/5318007.json"), "utf8"));
-const executor = dep.parallaxExecutor;
-const reactive = lasnaDep.parallaxReactive;
+const executor = dep.insomniacExecutor;
+const reactive = lasnaDep.insomniacReactive;
 const weth = dep.mockWETH;
 const usdc = dep.mockUSDC;
 const poolId = dep.poolId;
@@ -126,6 +126,45 @@ const key = {
 const pub = createPublicClient({ chain: C.chain, transport: http(C.rpc) });
 const wallet = createWalletClient({ account, chain: C.chain, transport: http(C.rpc) });
 const lpub = createPublicClient({ chain: lasna, transport: http() });
+const lwallet = createWalletClient({ account, chain: lasna, transport: http() });
+
+// ── Funding guard ─────────────────────────────────────────────────────────
+// The 21 Nov run lost 6 rounds because the reactive contract ran out of lREACT at round 95. Now, before every
+// round, the bench checks the reactive contract's balance and debt. Below the runway it tops up from the
+// deployer wallet (BENCH_TOPUP_LREACT, default 2) or, if that is 0, stops cleanly instead of recording misses.
+const LOOP_COST = parseUnits(process.env.BENCH_LOOP_COST_LREACT || "0.08", 18); // measured ≈ 0.06, plus margin
+const RUNWAY_LOOPS = BigInt(process.env.BENCH_RUNWAY_LOOPS || 15);
+const TOPUP = parseUnits(process.env.BENCH_TOPUP_LREACT || "2", 18);
+const SYSTEM = "0x8888888888888888888888888888888888888888";
+const payerAbi = parseAbi(["function debt(address) view returns (uint256)", "function coverDebt()"]);
+
+async function ensureRunway() {
+  const [bal, debt] = await Promise.all([
+    lpub.getBalance({ address: reactive }),
+    lpub.readContract({ address: SYSTEM, abi: payerAbi, functionName: "debt", args: [reactive] }),
+  ]);
+  if (debt === 0n && bal >= LOOP_COST * RUNWAY_LOOPS) return true;
+  if (TOPUP === 0n) {
+    console.log(`
+stopping: reactive runway too low (balance ${Number(bal) / 1e18} lREACT, debt ${debt}); set BENCH_TOPUP_LREACT to auto top-up`);
+    return false;
+  }
+  const mine = await lpub.getBalance({ address: account.address });
+  if (mine < TOPUP + parseUnits("0.05", 18)) {
+    console.log(`
+stopping: deployer has ${Number(mine) / 1e18} lREACT, not enough to top up the reactive contract`);
+    return false;
+  }
+  const h = await lwallet.sendTransaction({ to: reactive, value: TOPUP });
+  await lpub.waitForTransactionReceipt({ hash: h });
+  if (debt > 0n) {
+    const h2 = await lwallet.writeContract({ address: reactive, abi: payerAbi, functionName: "coverDebt" });
+    await lpub.waitForTransactionReceipt({ hash: h2 });
+  }
+  console.log(`
+  topped up the reactive contract with ${Number(TOPUP) / 1e18} lREACT (tx ${h})`);
+  return true;
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
@@ -195,7 +234,7 @@ async function round(i) {
     for (;;) {
       const m = await lpub.readContract({ address: reactive, abi: reactiveAbi, functionName: "mirror", args: [BigInt(C.chain.id), ruleId] });
       if (m.exists) break;
-      if (Date.now() - mStart > MIRROR_TIMEOUT_MS) throw new Error("mirror timeout (is ParallaxReactive funded / not in debt?)");
+      if (Date.now() - mStart > MIRROR_TIMEOUT_MS) throw new Error("mirror timeout (is InsomniacReactive funded / not in debt?)");
       await sleep(POLL_MS);
     }
     r.mirrorMs = Date.now() - mStart;
@@ -283,9 +322,10 @@ if (!existsSync(outDir)) mkdirSync(outDir);
 const outFile = join(outDir, `${chainName}-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`);
 const all = [];
 
-console.log(`Parallax bench · ${C.chain.name} · ${rounds} rounds · executor ${executor} · reactive ${reactive}`);
+console.log(`Insomniac bench · ${C.chain.name} · ${rounds} rounds · executor ${executor} · reactive ${reactive}`);
 await ensureTokens();
 for (let i = 1; i <= rounds; i++) {
+  if (!(await ensureRunway())) break;
   const r = await round(i);
   all.push(r);
   writeFileSync(outFile, JSON.stringify(all, null, 2));

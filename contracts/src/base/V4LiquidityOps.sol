@@ -23,10 +23,10 @@ import {SafeTransferLib} from "solmate/src/utils/SafeTransferLib.sol";
 import {PoolMath} from "../libraries/PoolMath.sol";
 
 /// @title V4LiquidityOps
-/// @notice Shared Uniswap v4 plumbing for Parallax contracts that move liquidity: exact-input swaps through
+/// @notice Shared Uniswap v4 plumbing for Insomniac contracts that move liquidity: exact-input swaps through
 ///         `PoolManager.unlock`, rebalancing held tokens to a range's ratio, minting positions through
-///         Permit2 → PositionManager, and the price/value math behind them. Used by ParallaxExecutor (rule
-///         actions, LP re-centring) and ParallaxVault (keeperless managed LP).
+///         Permit2 → PositionManager, and the price/value math behind them. Used by InsomniacExecutor (rule
+///         actions, LP re-centring) and InsomniacVault (keeperless managed LP).
 abstract contract V4LiquidityOps is IUnlockCallback {
     using PoolIdLibrary for PoolKey;
     using StateLibrary for IPoolManager;

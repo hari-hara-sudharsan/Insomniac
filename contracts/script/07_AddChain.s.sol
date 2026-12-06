@@ -4,10 +4,10 @@ pragma solidity ^0.8.29;
 import {console2} from "forge-std/Script.sol";
 import {DemoBase} from "./DemoBase.s.sol";
 import {Chains} from "./Chains.sol";
-import {ParallaxReactive} from "../src/ParallaxReactive.sol";
+import {InsomniacReactive} from "../src/InsomniacReactive.sol";
 
-/// @notice Step C (on Reactive LASNA): register a chain with ParallaxReactive: its Uniswap v4
-///         PoolManager and its ParallaxExecutor. This subscribes the reactive contract to that
+/// @notice Step C (on Reactive LASNA): register a chain with InsomniacReactive: its Uniswap v4
+///         PoolManager and its InsomniacExecutor. This subscribes the reactive contract to that
 ///         executor's RuleCreated / Cancelled / Executed / Skipped events.
 /// Run: ADD_CHAIN_ID=1301 ./tw.sh add-chain   /   ADD_CHAIN_ID=84532 ./tw.sh add-chain
 contract AddChain is DemoBase {
@@ -15,8 +15,8 @@ contract AddChain is DemoBase {
         require(block.chainid == LASNA, "run this on Lasna");
         (uint256 pk,) = _deployer();
         uint256 chainId = vm.envUint("ADD_CHAIN_ID");
-        ParallaxReactive reactive = ParallaxReactive(payable(_readAddress("parallaxReactive")));
-        address executor = _readAddressFrom(chainId, "parallaxExecutor");
+        InsomniacReactive reactive = InsomniacReactive(payable(_readAddress("insomniacReactive")));
+        address executor = _readAddressFrom(chainId, "insomniacExecutor");
         address poolManager = Chains.get(chainId).poolManager;
 
         vm.startBroadcast(pk);

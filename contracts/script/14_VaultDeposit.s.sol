@@ -3,16 +3,16 @@ pragma solidity ^0.8.29;
 
 import {console2} from "forge-std/Script.sol";
 import {DemoBase} from "./DemoBase.s.sol";
-import {ParallaxVault} from "../src/ParallaxVault.sol";
+import {InsomniacVault} from "../src/InsomniacVault.sol";
 import {MockERC20} from "../src/mocks/MockERC20.sol";
 
-/// @notice Deposit demo tokens into ParallaxVault (mints mock tokens to the deployer first).
+/// @notice Deposit demo tokens into InsomniacVault (mints mock tokens to the deployer first).
 ///         VAULT_DEPOSIT_WETH (wei, default 1 ether) + VAULT_DEPOSIT_USDC (default 3000e6).
 /// Run: CHAIN=base ./tw.sh vault-deposit
 contract VaultDeposit is DemoBase {
     function run() external {
         (uint256 pk, address me) = _deployer();
-        ParallaxVault vault = ParallaxVault(payable(_readAddress("parallaxVault")));
+        InsomniacVault vault = InsomniacVault(payable(_readAddress("insomniacVault")));
         uint256 w = vm.envOr("VAULT_DEPOSIT_WETH", uint256(1 ether));
         uint256 u = vm.envOr("VAULT_DEPOSIT_USDC", uint256(3000e6));
         MockERC20 weth = MockERC20(_weth());

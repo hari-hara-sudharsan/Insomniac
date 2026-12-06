@@ -4,7 +4,7 @@ pragma solidity ^0.8.29;
 import {console2} from "forge-std/Script.sol";
 import {DemoBase} from "./DemoBase.s.sol";
 import {Chains} from "./Chains.sol";
-import {ParallaxVaultReactive} from "../src/ParallaxVaultReactive.sol";
+import {InsomniacVaultReactive} from "../src/InsomniacVaultReactive.sol";
 
 /// @notice Vault step A (on Reactive LASNA): deploy the vault's reactive "brain" for the demo pool on
 ///         VAULT_CHAIN_ID (default Base Sepolia). Tuning (env, all optional):
@@ -21,13 +21,13 @@ contract DeployVaultReactive is DemoBase {
         uint32 calm = uint32(vm.envOr("VAULT_CALM_SEC", uint256(60)));
 
         vm.startBroadcast(pk);
-        ParallaxVaultReactive brain =
-            new ParallaxVaultReactive(chainId, Chains.get(chainId).poolManager, poolId, breaker, window, calm);
+        InsomniacVaultReactive brain =
+            new InsomniacVaultReactive(chainId, Chains.get(chainId).poolManager, poolId, breaker, window, calm);
         vm.stopBroadcast();
 
-        console2.log("ParallaxVaultReactive (Lasna):", address(brain));
-        _save("parallaxVaultReactive", address(brain));
-        _save("parallaxVaultReactiveBlock", block.number);
+        console2.log("InsomniacVaultReactive (Lasna):", address(brain));
+        _save("insomniacVaultReactive", address(brain));
+        _save("insomniacVaultReactiveBlock", block.number);
     }
 
     function _pathFor(uint256 chainId) internal view returns (string memory) {

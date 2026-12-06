@@ -1,0 +1,1525 @@
+{
+ "source": {
+  "chainId": 8453,
+  "poolManager": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+  "poolId": "0x96d4b53a38337a5733179751781178a2613306063c511b78cd02684739288c0a",
+  "rpc": "https://base.drpc.org",
+  "quoter": "0xe1a6c5803e3c44368b171bd680c7d32dfc92ca47",
+  "fromBlock": 36669162,
+  "toBlock": 36671862,
+  "swaps": 2336
+ },
+ "prices": {
+  "start": 4008.6985959251583,
+  "low": 3456.1367017773305,
+  "lowBlock": 36670933,
+  "lowTx": "0x9be48721e43fb57a57c5c18bf143e271a9acd7eeefbf6e276f453b1e199a0fed",
+  "end": 3853.1863922742396
+ },
+ "slippageCapBps": 300,
+ "runs": [
+  {
+   "size": 10000.0,
+   "held": {
+    "atLow": 8621.59281640803,
+    "atEnd": 9612.063117419211
+   },
+   "stops": [
+    {
+     "triggerBlock": 36670219,
+     "triggerTs": 1760129785,
+     "triggerTx": "0x488c15621ffb94c8b5ff1988ac22379347612696143253cae41ad463efb3dbad",
+     "triggerPrice": 3890.0968807631048,
+     "fillBlock": 36670220,
+     "fillSpot": 3884.5710949241156,
+     "attempts": 1,
+     "proceedsUsd": 9675.840305,
+     "impactBps": 14.97810254203591,
+     "eth": 2.4945751746377236,
+     "filled": true,
+     "dropBps": 300,
+     "latency": 1.4,
+     "label": "Insomniac (measured median)"
+    },
+    {
+     "triggerBlock": 36670219,
+     "triggerTs": 1760129785,
+     "triggerTx": "0x488c15621ffb94c8b5ff1988ac22379347612696143253cae41ad463efb3dbad",
+     "triggerPrice": 3890.0968807631048,
+     "fillBlock": 36670222,
+     "fillSpot": 3884.5710949241156,
+     "attempts": 1,
+     "proceedsUsd": 9675.840305,
+     "impactBps": 14.97810254203591,
+     "eth": 2.4945751746377236,
+     "filled": true,
+     "dropBps": 300,
+     "latency": 4.4,
+     "label": "Legacy Reactive (derived average)"
+    },
+    {
+     "triggerBlock": 36670219,
+     "triggerTs": 1760129785,
+     "triggerTx": "0x488c15621ffb94c8b5ff1988ac22379347612696143253cae41ad463efb3dbad",
+     "triggerPrice": 3890.0968807631048,
+     "fillBlock": 36670223,
+     "fillSpot": 3883.1093445707106,
+     "attempts": 1,
+     "proceedsUsd": 9672.201137,
+     "impactBps": 14.976227334622116,
+     "eth": 2.4945751746377236,
+     "filled": true,
+     "dropBps": 300,
+     "latency": 7.4,
+     "label": "Legacy Reactive (derived worst)"
+    },
+    {
+     "triggerBlock": 36670716,
+     "triggerTs": 1760130779,
+     "triggerTx": "0x4cb5875ec8a2b3d13792d65a04e15666bd5d71372f7057947148bed591b2099f",
+     "triggerPrice": 3813.071614374273,
+     "fillBlock": 36670717,
+     "fillSpot": 3806.9469540686173,
+     "attempts": 1,
+     "proceedsUsd": 9477.155145,
+     "impactBps": 20.596824307199668,
+     "eth": 2.4945751746377236,
+     "filled": true,
+     "dropBps": 500,
+     "latency": 1.4,
+     "label": "Insomniac (measured median)"
+    },
+    {
+     "triggerBlock": 36670716,
+     "triggerTs": 1760130779,
+     "triggerTx": "0x4cb5875ec8a2b3d13792d65a04e15666bd5d71372f7057947148bed591b2099f",
+     "triggerPrice": 3813.071614374273,
+     "fillBlock": 36670719,
+     "fillSpot": 3777.400319316325,
+     "attempts": 1,
+     "proceedsUsd": 9248.681049,
+     "impactBps": 185.00248816725963,
+     "eth": 2.4945751746377236,
+     "filled": true,
+     "dropBps": 500,
+     "latency": 4.4,
+     "label": "Legacy Reactive (derived average)"
+    },
+    {
+     "triggerBlock": 36670716,
+     "triggerTs": 1760130779,
+     "triggerTx": "0x4cb5875ec8a2b3d13792d65a04e15666bd5d71372f7057947148bed591b2099f",
+     "triggerPrice": 3813.071614374273,
+     "fillBlock": 36670720,
+     "fillSpot": 3784.2868514162374,
+     "attempts": 1,
+     "proceedsUsd": 9268.045356,
+     "impactBps": 182.350898779311,
+     "eth": 2.4945751746377236,
+     "filled": true,
+     "dropBps": 500,
+     "latency": 7.4,
+     "label": "Legacy Reactive (derived worst)"
+    }
+   ],
+   "hodl5050End": 9806.031558709605,
+   "lp": [
+    {
+     "policy": "passive",
+     "finalUsd": 9706.86615317443,
+     "feesUsd": 21.601805628728727,
+     "timeInRangePct": 52.2238695329874,
+     "ethShareAtEndPct": 99.90198042399089,
+     "actions": []
+    },
+    {
+     "policy": "guard",
+     "finalUsd": 9212.456228551644,
+     "feesUsd": 128.40835335471277,
+     "timeInRangePct": 99.55522609340252,
+     "ethShareAtEndPct": 27.661774927633957,
+     "actions": [
+      {
+       "action": "recentre",
+       "block": 36670220,
+       "price": 3884.5710949241156
+      },
+      {
+       "action": "recentre",
+       "block": 36670725,
+       "price": 3762.4264741824345
+      },
+      {
+       "action": "recentre",
+       "block": 36670833,
+       "price": 3627.749397745444
+      },
+      {
+       "action": "recentre",
+       "block": 36670911,
+       "price": 3519.5928861749207
+      },
+      {
+       "action": "recentre",
+       "block": 36670983,
+       "price": 3625.6805019990743
+      },
+      {
+       "action": "recentre",
+       "block": 36671309,
+       "price": 3694.3845924625816
+      },
+      {
+       "action": "recentre",
+       "block": 36671659,
+       "price": 3801.5930644693008
+      }
+     ]
+    },
+    {
+     "policy": "vault",
+     "finalUsd": 9081.847785291138,
+     "feesUsd": 107.84710982394932,
+     "timeInRangePct": 95.62638991845812,
+     "ethShareAtEndPct": 61.96125897549948,
+     "actions": [
+      {
+       "action": "rebalance",
+       "block": 36670220,
+       "price": 3884.5710949241156
+      },
+      {
+       "action": "rebalance",
+       "block": 36670725,
+       "price": 3762.4264741824345
+      },
+      {
+       "action": "evacuate",
+       "block": 36670815,
+       "price": 3688.3308179287
+      },
+      {
+       "action": "reenter",
+       "block": 36670849,
+       "price": 3608.206247994031
+      },
+      {
+       "action": "evacuate",
+       "block": 36670913,
+       "price": 3496.434238671732
+      },
+      {
+       "action": "reenter",
+       "block": 36670949,
+       "price": 3486.4812897978545
+      },
+      {
+       "action": "evacuate",
+       "block": 36670962,
+       "price": 3576.707045057139
+      },
+      {
+       "action": "reenter",
+       "block": 36670996,
+       "price": 3639.250553970443
+      },
+      {
+       "action": "rebalance",
+       "block": 36671349,
+       "price": 3742.3933792308085
+      },
+      {
+       "action": "rebalance",
+       "block": 36671736,
+       "price": 3885.2380871456517
+      }
+     ]
+    }
+   ],
+   "lpLegacy7_4s": [
+    {
+     "policy": "guard",
+     "finalUsd": 9089.307589183818,
+     "feesUsd": 124.58920986244107,
+     "timeInRangePct": 98.48035581912528,
+     "ethShareAtEndPct": 55.413336446951796,
+     "actions": [
+      {
+       "action": "recentre",
+       "block": 36670223,
+       "price": 3883.1093445707106
+      },
+      {
+       "action": "recentre",
+       "block": 36670728,
+       "price": 3745.7412207583584
+      },
+      {
+       "action": "recentre",
+       "block": 36670837,
+       "price": 3616.862830383168
+      },
+      {
+       "action": "recentre",
+       "block": 36670916,
+       "price": 3496.434238671732
+      },
+      {
+       "action": "recentre",
+       "block": 36670928,
+       "price": 3519.316760695246
+      },
+      {
+       "action": "recentre",
+       "block": 36670986,
+       "price": 3640.6911099687245
+      },
+      {
+       "action": "recentre",
+       "block": 36671352,
+       "price": 3747.3602341270584
+      },
+      {
+       "action": "recentre",
+       "block": 36671739,
+       "price": 3867.1227593723743
+      }
+     ]
+    },
+    {
+     "policy": "vault",
+     "finalUsd": 9149.146473352368,
+     "feesUsd": 102.91364647067964,
+     "timeInRangePct": 95.2186805040771,
+     "ethShareAtEndPct": 55.42402681818328,
+     "actions": [
+      {
+       "action": "rebalance",
+       "block": 36670223,
+       "price": 3883.1093445707106
+      },
+      {
+       "action": "rebalance",
+       "block": 36670728,
+       "price": 3745.7412207583584
+      },
+      {
+       "action": "evacuate",
+       "block": 36670818,
+       "price": 3684.8938402594536
+      },
+      {
+       "action": "reenter",
+       "block": 36670853,
+       "price": 3598.060534717461
+      },
+      {
+       "action": "evacuate",
+       "block": 36670916,
+       "price": 3496.434238671732
+      },
+      {
+       "action": "reenter",
+       "block": 36670952,
+       "price": 3504.5477955016872
+      },
+      {
+       "action": "evacuate",
+       "block": 36670965,
+       "price": 3595.433147709807
+      },
+      {
+       "action": "reenter",
+       "block": 36671002,
+       "price": 3635.2896556413625
+      },
+      {
+       "action": "rebalance",
+       "block": 36671352,
+       "price": 3747.3602341270584
+      },
+      {
+       "action": "rebalance",
+       "block": 36671739,
+       "price": 3867.1227593723743
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "size": 100000.0,
+   "held": {
+    "atLow": 86215.92816408031,
+    "atEnd": 96120.63117419212
+   },
+   "stops": [
+    {
+     "triggerBlock": 36670219,
+     "triggerTs": 1760129785,
+     "triggerTx": "0x488c15621ffb94c8b5ff1988ac22379347612696143253cae41ad463efb3dbad",
+     "triggerPrice": 3890.0968807631048,
+     "fillBlock": 36670220,
+     "fillSpot": 3884.5710949241156,
+     "attempts": 1,
+     "proceedsUsd": 95896.017813,
+     "impactBps": 103.97229016871457,
+     "eth": 24.945751746377237,
+     "filled": true,
+     "dropBps": 300,
+     "latency": 1.4,
+     "label": "Insomniac (measured median)"
+    },
+    {
+     "triggerBlock": 36670219,
+     "triggerTs": 1760129785,
+     "triggerTx": "0x488c15621ffb94c8b5ff1988ac22379347612696143253cae41ad463efb3dbad",
+     "triggerPrice": 3890.0968807631048,
+     "fillBlock": 36670222,
+     "fillSpot": 3884.5710949241156,
+     "attempts": 1,
+     "proceedsUsd": 95896.017813,
+     "impactBps": 103.97229016871457,
+     "eth": 24.945751746377237,
+     "filled": true,
+     "dropBps": 300,
+     "latency": 4.4,
+     "label": "Legacy Reactive (derived average)"
+    },
+    {
+     "triggerBlock": 36670219,
+     "triggerTs": 1760129785,
+     "triggerTx": "0x488c15621ffb94c8b5ff1988ac22379347612696143253cae41ad463efb3dbad",
+     "triggerPrice": 3890.0968807631048,
+     "fillBlock": 36670223,
+     "fillSpot": 3883.1093445707106,
+     "attempts": 1,
+     "proceedsUsd": 95860.072514,
+     "impactBps": 103.95783396003443,
+     "eth": 24.945751746377237,
+     "filled": true,
+     "dropBps": 300,
+     "latency": 7.4,
+     "label": "Legacy Reactive (derived worst)"
+    },
+    {
+     "triggerBlock": 36670716,
+     "triggerTs": 1760130779,
+     "triggerTx": "0x4cb5875ec8a2b3d13792d65a04e15666bd5d71372f7057947148bed591b2099f",
+     "triggerPrice": 3813.071614374273,
+     "fillBlock": null,
+     "fillSpot": null,
+     "attempts": 54,
+     "proceedsUsd": 96120.63117419212,
+     "impactBps": null,
+     "eth": 24.945751746377237,
+     "filled": false,
+     "dropBps": 500,
+     "latency": 1.4,
+     "label": "Insomniac (measured median)"
+    },
+    {
+     "triggerBlock": 36670716,
+     "triggerTs": 1760130779,
+     "triggerTx": "0x4cb5875ec8a2b3d13792d65a04e15666bd5d71372f7057947148bed591b2099f",
+     "triggerPrice": 3813.071614374273,
+     "fillBlock": null,
+     "fillSpot": null,
+     "attempts": 48,
+     "proceedsUsd": 96120.63117419212,
+     "impactBps": null,
+     "eth": 24.945751746377237,
+     "filled": false,
+     "dropBps": 500,
+     "latency": 4.4,
+     "label": "Legacy Reactive (derived average)"
+    },
+    {
+     "triggerBlock": 36670716,
+     "triggerTs": 1760130779,
+     "triggerTx": "0x4cb5875ec8a2b3d13792d65a04e15666bd5d71372f7057947148bed591b2099f",
+     "triggerPrice": 3813.071614374273,
+     "fillBlock": null,
+     "fillSpot": null,
+     "attempts": 47,
+     "proceedsUsd": 96120.63117419212,
+     "impactBps": null,
+     "eth": 24.945751746377237,
+     "filled": false,
+     "dropBps": 500,
+     "latency": 7.4,
+     "label": "Legacy Reactive (derived worst)"
+    }
+   ],
+   "hodl5050End": 98060.31558709606,
+   "lp": [
+    {
+     "policy": "passive",
+     "finalUsd": 97019.67214499148,
+     "feesUsd": 167.02866953447992,
+     "timeInRangePct": 52.2238695329874,
+     "ethShareAtEndPct": 99.92418607711649,
+     "actions": []
+    },
+    {
+     "policy": "guard",
+     "finalUsd": 97276.19821904457,
+     "feesUsd": 354.6905250964177,
+     "timeInRangePct": 65.78947368421052,
+     "ethShareAtEndPct": 62.20531446988301,
+     "actions": [
+      {
+       "action": "recentre",
+       "block": 36670220,
+       "price": 3884.5710949241156
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670725,
+       "price": 3762.4264741824345
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670742,
+       "price": 3756.512863131362
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670758,
+       "price": 3720.8848569767665
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670778,
+       "price": 3728.31768886207
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670795,
+       "price": 3745.0465500122677
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670811,
+       "price": 3701.1484398311736
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670827,
+       "price": 3654.943762738422
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670844,
+       "price": 3622.2565550725253
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670860,
+       "price": 3591.247970516626
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670886,
+       "price": 3598.1968945200265
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670907,
+       "price": 3562.202416228786
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670923,
+       "price": 3584.0277374860116
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670943,
+       "price": 3485.327905329781
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670959,
+       "price": 3516.3388061805763
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670977,
+       "price": 3587.4909412148436
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670993,
+       "price": 3632.482047536056
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671011,
+       "price": 3612.6640198957575
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671027,
+       "price": 3654.1263368637738
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671047,
+       "price": 3643.646436908966
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671077,
+       "price": 3637.5422464517205
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671093,
+       "price": 3613.4584364964558
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671111,
+       "price": 3604.6785858882167
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671127,
+       "price": 3596.4906500936886
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671150,
+       "price": 3585.1389215945055
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671169,
+       "price": 3578.4174473574903
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671186,
+       "price": 3578.7964234887263
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671203,
+       "price": 3589.762209645834
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671220,
+       "price": 3603.066733659493
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671236,
+       "price": 3609.3360560585465
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671252,
+       "price": 3611.658268049966
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671272,
+       "price": 3655.9553989632623
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671288,
+       "price": 3653.4045677386516
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671304,
+       "price": 3707.934221107417
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671320,
+       "price": 3711.298496693901
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671336,
+       "price": 3715.3273386750384
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671352,
+       "price": 3747.3602341270584
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671369,
+       "price": 3747.970294141391
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671399,
+       "price": 3748.7897787427446
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671417,
+       "price": 3750.2300293376557
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671436,
+       "price": 3732.359591127546
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671452,
+       "price": 3716.7606452891596
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671469,
+       "price": 3722.5011948745564
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671488,
+       "price": 3721.1574087415993
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671504,
+       "price": 3719.65626276992
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671521,
+       "price": 3703.4481104850242
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671539,
+       "price": 3716.8732807003253
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671557,
+       "price": 3717.285679133521
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671573,
+       "price": 3737.368282056281
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671589,
+       "price": 3748.639026389023
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671605,
+       "price": 3744.1573821481775
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671632,
+       "price": 3745.5029416492303
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671648,
+       "price": 3758.441390006029
+      }
+     ]
+    },
+    {
+     "policy": "vault",
+     "finalUsd": 97381.36218909395,
+     "feesUsd": 313.29534117595836,
+     "timeInRangePct": 62.67605633802817,
+     "ethShareAtEndPct": 49.06051974953472,
+     "actions": [
+      {
+       "action": "rebalance",
+       "block": 36670220,
+       "price": 3884.5710949241156
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670725,
+       "price": 3762.4264741824345
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670742,
+       "price": 3756.512863131362
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670758,
+       "price": 3720.8848569767665
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670778,
+       "price": 3728.31768886207
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670795,
+       "price": 3745.0465500122677
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670811,
+       "price": 3701.1484398311736
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670827,
+       "price": 3654.943762738422
+      },
+      {
+       "action": "evacuate",
+       "block": 36670844,
+       "price": 3622.2565550725253
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670886,
+       "price": 3598.1968945200265
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670907,
+       "price": 3562.202416228786
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670923,
+       "price": 3584.0277374860116
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670943,
+       "price": 3485.327905329781
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670959,
+       "price": 3516.3388061805763
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670977,
+       "price": 3587.4909412148436
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670993,
+       "price": 3632.482047536056
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671011,
+       "price": 3612.6640198957575
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671027,
+       "price": 3654.1263368637738
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671047,
+       "price": 3643.646436908966
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671077,
+       "price": 3637.5422464517205
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671093,
+       "price": 3613.4584364964558
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671111,
+       "price": 3604.6785858882167
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671127,
+       "price": 3596.4906500936886
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671150,
+       "price": 3585.1389215945055
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671169,
+       "price": 3578.4174473574903
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671186,
+       "price": 3578.7964234887263
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671203,
+       "price": 3589.762209645834
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671220,
+       "price": 3603.066733659493
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671236,
+       "price": 3609.3360560585465
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671252,
+       "price": 3611.658268049966
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671272,
+       "price": 3655.9553989632623
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671288,
+       "price": 3653.4045677386516
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671304,
+       "price": 3707.934221107417
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671320,
+       "price": 3711.298496693901
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671336,
+       "price": 3715.3273386750384
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671352,
+       "price": 3747.3602341270584
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671369,
+       "price": 3747.970294141391
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671399,
+       "price": 3748.7897787427446
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671417,
+       "price": 3750.2300293376557
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671436,
+       "price": 3732.359591127546
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671452,
+       "price": 3716.7606452891596
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671469,
+       "price": 3722.5011948745564
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671488,
+       "price": 3721.1574087415993
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671504,
+       "price": 3719.65626276992
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671521,
+       "price": 3703.4481104850242
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671539,
+       "price": 3716.8732807003253
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671557,
+       "price": 3717.285679133521
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671573,
+       "price": 3737.368282056281
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671589,
+       "price": 3748.639026389023
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671605,
+       "price": 3744.1573821481775
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671632,
+       "price": 3745.5029416492303
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671648,
+       "price": 3758.441390006029
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671664,
+       "price": 3794.4855709745457
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671682,
+       "price": 3798.406327572561
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671699,
+       "price": 3806.635720623022
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671718,
+       "price": 3814.283998771813
+      },
+      {
+       "action": "reenter",
+       "block": 36671734,
+       "price": 3854.31715158028
+      }
+     ]
+    }
+   ],
+   "lpLegacy7_4s": [
+    {
+     "policy": "guard",
+     "finalUsd": 97263.84341990548,
+     "feesUsd": 354.3786881055405,
+     "timeInRangePct": 65.75240919199408,
+     "ethShareAtEndPct": 62.20566610227393,
+     "actions": [
+      {
+       "action": "recentre",
+       "block": 36670223,
+       "price": 3883.1093445707106
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670728,
+       "price": 3745.7412207583584
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670750,
+       "price": 3750.7142524871906
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670769,
+       "price": 3683.750708688553
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670788,
+       "price": 3779.4620450049865
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670808,
+       "price": 3734.1516185109863
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670829,
+       "price": 3654.943762738422
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670848,
+       "price": 3602.546760655827
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670867,
+       "price": 3623.6337061314575
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670889,
+       "price": 3578.2818867013457
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670910,
+       "price": 3519.5928861749207
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670929,
+       "price": 3519.316760695246
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670952,
+       "price": 3504.5477955016872
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670971,
+       "price": 3577.2028844793167
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36670995,
+       "price": 3639.250553970443
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671014,
+       "price": 3649.5887473403536
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671033,
+       "price": 3660.6749833298813
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671057,
+       "price": 3629.90437399626
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671080,
+       "price": 3630.430186280973
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671105,
+       "price": 3614.9882788484197
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671126,
+       "price": 3596.4906500936886
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671145,
+       "price": 3589.9319749260944
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671164,
+       "price": 3585.0885587287153
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671186,
+       "price": 3578.7964234887263
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671206,
+       "price": 3590.237702332765
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671225,
+       "price": 3593.6074240115636
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671246,
+       "price": 3602.7361103864123
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671265,
+       "price": 3657.989706511055
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671286,
+       "price": 3656.0852714812913
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671306,
+       "price": 3716.2107021069723
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671325,
+       "price": 3717.118204908875
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671349,
+       "price": 3742.3933792308085
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671372,
+       "price": 3747.970294141391
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671402,
+       "price": 3757.8444058169794
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671423,
+       "price": 3761.9178877517957
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671442,
+       "price": 3732.8414865923496
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671462,
+       "price": 3721.6787618536478
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671481,
+       "price": 3718.909933526277
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671502,
+       "price": 3713.6494862539603
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671524,
+       "price": 3706.260613368389
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671544,
+       "price": 3717.807844778428
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671564,
+       "price": 3725.9050771842008
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671583,
+       "price": 3742.827362265545
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671605,
+       "price": 3744.1573821481775
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671635,
+       "price": 3739.8512681467787
+      },
+      {
+       "action": "recentre (refused: slippage cap)",
+       "block": 36671654,
+       "price": 3775.6373583885334
+      }
+     ]
+    },
+    {
+     "policy": "vault",
+     "finalUsd": 96392.0394069826,
+     "feesUsd": 317.5287704638565,
+     "timeInRangePct": 62.935507783543365,
+     "ethShareAtEndPct": 36.19141685512476,
+     "actions": [
+      {
+       "action": "rebalance",
+       "block": 36670223,
+       "price": 3883.1093445707106
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670728,
+       "price": 3745.7412207583584
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670750,
+       "price": 3750.7142524871906
+      },
+      {
+       "action": "rebalance (refused: slippage cap)",
+       "block": 36670769,
+       "price": 3683.750708688553
+      },
+      {
+       "action": "evacuate",
+       "block": 36670788,
+       "price": 3779.4620450049865
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670824,
+       "price": 3721.669564264123
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670848,
+       "price": 3602.546760655827
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670867,
+       "price": 3623.6337061314575
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670889,
+       "price": 3578.2818867013457
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670910,
+       "price": 3519.5928861749207
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670930,
+       "price": 3508.3534021774176
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670952,
+       "price": 3504.5477955016872
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670971,
+       "price": 3577.2028844793167
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36670995,
+       "price": 3639.250553970443
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671014,
+       "price": 3649.5887473403536
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671033,
+       "price": 3660.6749833298813
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671057,
+       "price": 3629.90437399626
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671080,
+       "price": 3630.430186280973
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671105,
+       "price": 3614.9882788484197
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671126,
+       "price": 3596.4906500936886
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671145,
+       "price": 3589.9319749260944
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671164,
+       "price": 3585.0885587287153
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671186,
+       "price": 3578.7964234887263
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671206,
+       "price": 3590.237702332765
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671225,
+       "price": 3593.6074240115636
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671246,
+       "price": 3602.7361103864123
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671265,
+       "price": 3657.989706511055
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671286,
+       "price": 3656.0852714812913
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671306,
+       "price": 3716.2107021069723
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671325,
+       "price": 3717.118204908875
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671349,
+       "price": 3742.3933792308085
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671372,
+       "price": 3747.970294141391
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671402,
+       "price": 3757.8444058169794
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671423,
+       "price": 3761.9178877517957
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671442,
+       "price": 3732.8414865923496
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671462,
+       "price": 3721.6787618536478
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671481,
+       "price": 3718.909933526277
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671502,
+       "price": 3713.6494862539603
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671524,
+       "price": 3706.260613368389
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671544,
+       "price": 3717.807844778428
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671564,
+       "price": 3725.9050771842008
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671583,
+       "price": 3742.827362265545
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671605,
+       "price": 3744.1573821481775
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671635,
+       "price": 3739.8512681467787
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671654,
+       "price": 3775.6373583885334
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671675,
+       "price": 3797.2821502383827
+      },
+      {
+       "action": "reenter (refused: slippage cap)",
+       "block": 36671694,
+       "price": 3801.980687602855
+      },
+      {
+       "action": "reenter",
+       "block": 36671721,
+       "price": 3821.8976256409273
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

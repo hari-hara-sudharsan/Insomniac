@@ -3,17 +3,17 @@ pragma solidity ^0.8.29;
 
 import {console2} from "forge-std/Script.sol";
 import {DemoBase} from "./DemoBase.s.sol";
-import {ParallaxExecutor} from "../src/ParallaxExecutor.sol";
+import {InsomniacExecutor} from "../src/InsomniacExecutor.sol";
 import {IERC20} from "forge-std/interfaces/IERC20.sol";
 
 /// @notice Demo: trailing stop that sells TRAIL_AMOUNT mWETH (default 1) once the WETH price falls
 ///         TRAIL_BPS (default 300 ≈ 3%) behind the best price seen since creation. The stop only tightens:
-///         ParallaxReactive requests raises as the price climbs and the executor verifies each one on-chain.
+///         InsomniacReactive requests raises as the price climbs and the executor verifies each one on-chain.
 /// Run: CHAIN=base ./tw.sh create-trailing-stop
 contract CreateTrailingStop is DemoBase {
     function run() external {
         (uint256 pk,) = _deployer();
-        ParallaxExecutor executor = ParallaxExecutor(payable(_readAddress("parallaxExecutor")));
+        InsomniacExecutor executor = InsomniacExecutor(payable(_readAddress("insomniacExecutor")));
         uint128 amount = uint128(vm.envOr("TRAIL_AMOUNT", uint256(1)) * 1 ether);
         int24 trail = int24(int256(vm.envOr("TRAIL_BPS", uint256(300))));
         // Selling WETH. Its price moves WITH the tick if it is currency0, so the stop sits below the tick then.

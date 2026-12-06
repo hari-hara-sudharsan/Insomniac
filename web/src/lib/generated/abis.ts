@@ -1,6 +1,6 @@
 // AUTO-GENERATED from Foundry artifacts by `./tw.sh abis`. Do not edit by hand.
 
-export const parallaxExecutorAbi = [
+export const insomniacExecutorAbi = [
   {
     "type": "constructor",
     "inputs": [
@@ -1504,7 +1504,7 @@ export const parallaxExecutorAbi = [
   }
 ] as const;
 
-export const parallaxReactiveAbi = [
+export const insomniacReactiveAbi = [
   {
     "type": "constructor",
     "inputs": [],
@@ -1529,6 +1529,32 @@ export const parallaxReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "CRON_EMITTER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "CRON_TOPIC0",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "MAX_CALLBACKS_PER_EVENT",
     "inputs": [],
     "outputs": [
@@ -1543,6 +1569,32 @@ export const parallaxReactiveAbi = [
   {
     "type": "function",
     "name": "MAX_CHAINS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_CRON_RETRIES",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MAX_RETRY_QUEUE",
     "inputs": [],
     "outputs": [
       {
@@ -1627,6 +1679,19 @@ export const parallaxReactiveAbi = [
         "name": "",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "RETRY_INTERVAL",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
       }
     ],
     "stateMutability": "view"
@@ -1843,6 +1908,35 @@ export const parallaxReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "lastSeen",
+    "inputs": [
+      {
+        "name": "poolKey",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "tick",
+        "type": "int24",
+        "internalType": "int24"
+      },
+      {
+        "name": "blockNumber",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "txHash",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "mirror",
     "inputs": [
       {
@@ -1860,7 +1954,7 @@ export const parallaxReactiveAbi = [
       {
         "name": "",
         "type": "tuple",
-        "internalType": "struct ParallaxReactive.MirrorRule",
+        "internalType": "struct InsomniacReactive.MirrorRule",
         "components": [
           {
             "name": "poolId",
@@ -1899,8 +1993,23 @@ export const parallaxReactiveAbi = [
           },
           {
             "name": "raiseSince",
-            "type": "uint64",
-            "internalType": "uint64"
+            "type": "uint32",
+            "internalType": "uint32"
+          },
+          {
+            "name": "retries",
+            "type": "uint8",
+            "internalType": "uint8"
+          },
+          {
+            "name": "retryPos",
+            "type": "uint8",
+            "internalType": "uint8"
+          },
+          {
+            "name": "firedAt",
+            "type": "uint32",
+            "internalType": "uint32"
           }
         ]
       }
@@ -2023,6 +2132,31 @@ export const parallaxReactiveAbi = [
   },
   {
     "type": "function",
+    "name": "retryQueue",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple[]",
+        "internalType": "struct InsomniacReactive.RetryEntry[]",
+        "components": [
+          {
+            "name": "chainId",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "ruleId",
+            "type": "uint192",
+            "internalType": "uint192"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "rulesOf",
     "inputs": [
       {
@@ -2130,6 +2264,18 @@ export const parallaxReactiveAbi = [
         "internalType": "address"
       }
     ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "CronUnwatched",
+    "inputs": [],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "CronWatched",
+    "inputs": [],
     "anonymous": false
   },
   {
@@ -2291,6 +2437,31 @@ export const parallaxReactiveAbi = [
   },
   {
     "type": "event",
+    "name": "RetryDropped",
+    "inputs": [
+      {
+        "name": "chainId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "ruleId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "attempts",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
     "name": "RuleMirrored",
     "inputs": [
       {
@@ -2366,6 +2537,37 @@ export const parallaxReactiveAbi = [
         "type": "bytes32",
         "indexed": true,
         "internalType": "bytes32"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RuleRetried",
+    "inputs": [
+      {
+        "name": "chainId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "ruleId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "lastSeenTick",
+        "type": "int24",
+        "indexed": false,
+        "internalType": "int24"
+      },
+      {
+        "name": "attempt",
+        "type": "uint8",
+        "indexed": false,
+        "internalType": "uint8"
       }
     ],
     "anonymous": false
@@ -3011,7 +3213,7 @@ export const mockErc20Abi = [
   }
 ] as const;
 
-export const parallaxVaultAbi = [
+export const insomniacVaultAbi = [
   {
     "type": "constructor",
     "inputs": [
@@ -3413,7 +3615,7 @@ export const parallaxVaultAbi = [
       {
         "name": "",
         "type": "uint8",
-        "internalType": "enum ParallaxVault.Mode"
+        "internalType": "enum InsomniacVault.Mode"
       }
     ],
     "stateMutability": "view"
@@ -3835,7 +4037,7 @@ export const parallaxVaultAbi = [
       {
         "name": "action",
         "type": "uint8",
-        "internalType": "enum ParallaxVault.Action"
+        "internalType": "enum InsomniacVault.Action"
       }
     ],
     "outputs": [],
@@ -4176,7 +4378,7 @@ export const parallaxVaultAbi = [
   }
 ] as const;
 
-export const parallaxVaultReactiveAbi = [
+export const insomniacVaultReactiveAbi = [
   {
     "type": "constructor",
     "inputs": [
@@ -4481,7 +4683,7 @@ export const parallaxVaultReactiveAbi = [
       {
         "name": "",
         "type": "uint8",
-        "internalType": "enum ParallaxVaultReactive.Mode"
+        "internalType": "enum InsomniacVaultReactive.Mode"
       }
     ],
     "stateMutability": "view"
@@ -4494,7 +4696,7 @@ export const parallaxVaultReactiveAbi = [
       {
         "name": "",
         "type": "tuple[8]",
-        "internalType": "struct ParallaxVaultReactive.Obs[8]",
+        "internalType": "struct InsomniacVaultReactive.Obs[8]",
         "components": [
           {
             "name": "at",
@@ -4911,14 +5113,14 @@ export const parallaxVaultReactiveAbi = [
   }
 ] as const;
 
-export const parallaxTryoutAbi = [
+export const insomniacTryoutAbi = [
   {
     "type": "constructor",
     "inputs": [
       {
         "name": "executor_",
         "type": "address",
-        "internalType": "contract ParallaxExecutor"
+        "internalType": "contract InsomniacExecutor"
       },
       {
         "name": "swapRouter_",
@@ -5004,7 +5206,7 @@ export const parallaxTryoutAbi = [
       {
         "name": "",
         "type": "address",
-        "internalType": "contract ParallaxExecutor"
+        "internalType": "contract InsomniacExecutor"
       }
     ],
     "stateMutability": "view"
@@ -5374,5 +5576,309 @@ export const parallaxTryoutAbi = [
         "internalType": "uint256"
       }
     ]
+  }
+] as const;
+
+export const insomniacRegistryAbi = [
+  {
+    "type": "function",
+    "name": "MAX_SHARDS",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "acceptOwnership",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "addShard",
+    "inputs": [
+      {
+        "name": "executor",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "reactive",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "capacity",
+    "inputs": [
+      {
+        "name": "poolId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "free",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "used",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "isShard",
+    "inputs": [
+      {
+        "name": "executor",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "owner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pendingOwner",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pick",
+    "inputs": [
+      {
+        "name": "poolId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "executor",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "shardCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "shards",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple[]",
+        "internalType": "struct InsomniacRegistry.Shard[]",
+        "components": [
+          {
+            "name": "executor",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "reactive",
+            "type": "address",
+            "internalType": "address"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "shardsOf",
+    "inputs": [
+      {
+        "name": "owner",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "out",
+        "type": "address[]",
+        "internalType": "address[]"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "transferOwnership",
+    "inputs": [
+      {
+        "name": "newOwner",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "event",
+    "name": "OwnershipTransferStarted",
+    "inputs": [
+      {
+        "name": "previousOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "OwnershipTransferred",
+    "inputs": [
+      {
+        "name": "previousOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "newOwner",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "ShardAdded",
+    "inputs": [
+      {
+        "name": "index",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "executor",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "reactive",
+        "type": "address",
+        "indexed": false,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "AlreadyAdded",
+    "inputs": [
+      {
+        "name": "executor",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NoCapacity",
+    "inputs": [
+      {
+        "name": "poolId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotOwner",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotPendingOwner",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TooManyShards",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "ZeroAddress",
+    "inputs": []
   }
 ] as const;
