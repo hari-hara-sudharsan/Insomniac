@@ -2,7 +2,7 @@
 
 [![Contracts](https://github.com/hari-hara-sudharsan/Insomniac/actions/workflows/test.yml/badge.svg)](https://github.com/hari-hara-sudharsan/Insomniac/actions/workflows/test.yml)
 
-### Keeperless guards for Uniswap v4 LPs and traders, run from a parallel chain. Range guards that re-centre, a self-healing LP vault, one Panic Exit for two chains, and stops that fill in about 1.4 s.
+### Keeperless guards for Uniswap v4 LPs and traders, run from a parallel chain. Range guards that re-centre, a self-healing LP vault, one Panic Exit for two chains, and stops that fill in about 1.2 s.
 
 A reactive contract on **Reactive Omni** watches every swap on **Base Sepolia and Unichain Sepolia** and acts on the
 official Uniswap v4 contracts the moment a line is crossed. No bot, no server, no hot key, and nothing you run has to
@@ -35,14 +35,14 @@ pitch:
 | | |
 |---|---|
 | 🌀 **LP that heals itself** | A range guard **re-centres** your v4 position when the price leaves it; the `pxLP` vault re-centres **and** steps out of crashes. Live: one crash swap fired a trailing stop **and** a re-centre from a single reactive tx (1.2 s / 1.8 s) |
-| 🚨 **Panic Exit, two chains** | `panic()` on either chain closes your rules there in the same tx; Reactive relays it and the other chain closes **3 s** later (live run) |
+| 🚨 **Panic Exit, two chains** | `panic()` on either chain closes your rules there in the same tx; Reactive relays it and the other chain closes too: over **11 runs** in both directions, every one closed both chains, median **1 s** cross-chain (max 3 s) |
 | 💰 **The crash, replayed** | 10 Oct 2025, real Base v4 swaps, Uniswap Quoter prices: a −3% stop on $100k sold for $95,896 while the held ETH was worth $86,216 at the low: **$9,680 kept**. At the −5% line, a fill one block after the trigger cost 21 bps; at legacy-Reactive timing, 185 bps, because the pool's liquidity drained in seconds |
-| ⚡ **Speed** | **Median 7 Base blocks ≈ 1.4 s** from the price-crossing swap to the executed sell (p90 2.0 s, fastest 0.8 s) over **174 live rounds** on two chains, every tx hash published |
-| 🤖 **vs a keeper bot** | Same pool, same crossing swap: a 250 ms-polling bot with a warm RPC needs **10 blocks ≈ 2.0 s**. Insomniac is **~30% faster** and needs no infrastructure |
+| ⚡ **Speed** | **Median 6 Base blocks ≈ 1.2 s** from the price-crossing swap to the executed sell (p90 1.8 s, fastest 0.6 s) over **481 live rounds** on two chains (470 filled), every tx hash published |
+| 🤖 **vs a keeper bot** | Same pool, same crossing swap: on Base a 250 ms-polling bot with a warm RPC needs **10 blocks ≈ 2.0 s**, Insomniac 6. On Unichain's 1 s blocks they tie (2 blocks; the bot's p90 is one block better). Insomniac needs no server, hot key or uptime |
 | ⏱️ **Never stuck (v6)** | A rule whose sale was refused is retried by Reactive's `Cron10` tick, **without any trade in the pool** (fork test on real v4) |
 | 📈 **No 25-rule ceiling (v6)** | Shards: independent executor + reactive pairs behind `InsomniacRegistry`; 30 rules on one pool across two shards, all filled (fork test) |
 | ✅ **Check it yourself** | `node verify.mjs`: every round re-derived from receipts and executor storage, every percentile recomputed, every Quoter price re-asked, every contract and link checked |
-| 🎮 **Try it with only gas** | `ParallaxTryout`: `arm()` gives you a funded stop, `crash(id)` crosses it. Reactive does the rest (first live run filled in **6 blocks ≈ 1.2 s**) |
+| 🎮 **Try it with only gas** | `InsomniacTryout`: `arm()` gives you a funded stop, `crash(id)` crosses it. Reactive does the rest (v6 live run: filled **5 blocks ≈ 1.0 s** after the crash) |
 | 🧪 **Tested to break** | **132 Foundry tests** (fork tests on live v4, invariant fuzzing with lost and reordered events), guards checked by [mutation testing](results/mutants.md), [CI](.github/workflows/test.yml), every deployed contract **Sourcify-verified** |
 | 🎬 **Demo video** | **[Watch the live loop on YouTube](https://youtu.be/BcsHh7sqcsM)** (recorded before the rename) |
 | 🖥️ **Dashboard** | **[parallax-kappa-six.vercel.app](https://parallax-kappa-six.vercel.app)**: connect MetaMask on Base Sepolia, then **Run a loop yourself → Arm → Crash** (only gas needed) |
@@ -51,7 +51,7 @@ pitch:
 
 | Criterion | Look here |
 |---|---|
-| **Execution** | 174 live rounds with every origin → reactive → callback hash: [`results/SUMMARY.md`](results/SUMMARY.md). Live v5 runs (fresh-wallet tryout, cross-chain Panic Exit, debt-pause recovery): [`deployments/tx-proofs.md`](deployments/tx-proofs.md). Re-check them all: `node verify.mjs`. |
+| **Execution** | 481 live rounds (v3, v5 and v6) with every origin → reactive → callback hash: [`results/SUMMARY.md`](results/SUMMARY.md). Live runs (cron retry with no trade, cross-chain Panic Exit, fresh-wallet tryout, debt-pause recovery): [`deployments/tx-proofs.md`](deployments/tx-proofs.md). Re-check them all: `node verify.mjs`. |
 | **Integration** | [What the reactive contract decides](#the-reactive-contract-does-the-real-work): the order book for two chains, pool subscriptions from inside `react()`, de-duplication, trailing raises, re-arming, panic relay, and in v6 its own retry clock. Remove it and nothing fires. |
 | **Usefulness** | LP guards that re-centre, a crash-breaker vault and cross-chain Panic Exit on real Uniswap v4, measured on the real 10 Oct 2025 crash: [`results/crash-replay.md`](results/crash-replay.md). |
 | **Craft** | 132 tests incl. invariant fuzzing, [mutants](results/mutants.md), [CI](.github/workflows/test.yml), [coverage](results/coverage.md), [Slither triage](results/slither-triage.md), Sourcify, [claims → evidence](docs/CLAIMS.md), one-command [`verify.mjs`](verify.mjs), [copy-paste setup](docs/setup.md). |
@@ -89,9 +89,9 @@ node bench/check-links.mjs
 **Run a loop yourself, with only gas.** Any Base Sepolia account can do this; `ParallaxTryout` mints the demo tokens:
 
 ```bash
-T=0xb56bf536CB864a4A848F00C1b4ebF27c6f1cAe44; RPC=https://sepolia.base.org   # needs Foundry's cast and jq
+T=0x369e1b1D346fF1b8da5AC82e769DC5fF1C79FbB8; RPC=https://sepolia.base.org   # needs Foundry's cast and jq
 TX=$(cast send $T "arm()" --rpc-url $RPC --private-key $YOUR_TESTNET_KEY --json | jq -r .transactionHash)
-ID=$(cast receipt $TX --rpc-url $RPC --json | jq -r '.logs[] | select(.address == "0xb56bf536cb864a4a848f00c1b4ebf27c6f1cae44") | .topics[2]' | cast to-dec)
+ID=$(cast receipt $TX --rpc-url $RPC --json | jq -r '.logs[] | select(.address == "0x369e1b1d346ff1b8da5ac82e769dc5ff1c79fbb8") | .topics[2]' | cast to-dec)
 echo "your stop: rule $ID"   # wait ~5 s for Lasna to mirror it, then cross it:
 cast send $T "crash(uint256)" $ID --rpc-url $RPC --private-key $YOUR_TESTNET_KEY
 ```
@@ -116,18 +116,22 @@ Sourcify-verified, resolves every explorer link in the docs, and then compares e
 this README that claims it. A claim that is missing or wrong is a **FAIL**. An unreachable RPC is a **SKIP**,
 never a PASS. `--quick` skips the per-round receipts.
 
+Last full run, 6 Dec 2026: **1,102 checks, 1,102 pass, 0 fail, 0 skipped** (470 filled rounds re-derived from receipts
+and executor storage, 1,189 Quoter prices re-asked at their blocks, 14 contracts Sourcify-verified, every link resolved).
+
 ## Status of v6
 
-| | v5 (live, deployed as `Parallax*`) | v6 (this repo, `Insomniac*`) |
+| | v5 (deployed as `Parallax*`) | v6 (live since 6 Dec, `Insomniac*`) |
 |---|---|---|
 | Stuck rule | re-checked on the next swap | also retried by Reactive's `Cron10` tick, no trade needed |
 | Rules per pool | 25 | 25 per shard, any number of shards (`InsomniacRegistry`) |
 | Callbacks per swap | 3 | 2 (keeps the cron subscription inside the 900k gas cap) |
 | Tests | 119 | **132**, incl. a fork test where only the timer fills a stuck stop, and 30 rules on one pool across two shards |
-| Deployed | yes, every address below | **pending**: the v6 redeploy under the Insomniac names, and its live benchmark, are the next step |
+| Live rounds | 130 | **307** (237 Base + 70 Unichain), 302 filled |
+| Cron retry, live | — | **yes**: a stop refused by its slippage cap was filled by the `Cron10` tick 36 s later, with **zero** swaps in the pool in between ([proof](#v6-live-a-refused-stop-filled-by-the-timer)) |
 
-Everything measured live below (rounds, keeper, Panic Exit, tryout) ran on **v5**. v6 changes how rules are retried
-and stored, not the swap → react → callback path that the latency numbers measure.
+Every v6 contract is Sourcify-verified (exact match). The results below combine v3, v5 and v6 rounds; v6 changes how
+rules are retried and stored, not the swap → react → callback path the latency numbers measure.
 
 ## 1. The problem
 
@@ -152,7 +156,7 @@ answered with a callback:
 
 ```
 Swap on Base ──▶ react() on Lasna ──▶ callback executes on Base
-   T0                ~1 s                 T0 + 1.4 s (median, measured over 126 filled rounds)
+   T0                ~1 s                 T0 + 1.2 s (median, measured over 358 filled Base rounds)
 ```
 
 With this speed, keeperless protection beats a well-run bot instead of trailing it. And there is nothing for the user
@@ -269,14 +273,19 @@ crossing swap → wait for the callback → read the executor's on-chain `Execut
 
 | Chain | Block time | Rounds | Filled | Median | p90 | Fastest |
 |---|---|---|---|---|---|---|
-| **Base Sepolia** | 200 ms | 132 | **126/132** | **7 blocks ≈ 1.4 s** | 10 blocks ≈ 2.0 s (p99 15) | 4 blocks ≈ 0.8 s |
-| **Unichain Sepolia** | 1 s | 42 | **42/42** | 2 blocks ≈ 2.0 s | 3 blocks ≈ 3.0 s | 2 blocks |
+| **Base Sepolia** | 200 ms | 369 | **358/369** | **6 blocks ≈ 1.2 s** | 9 blocks ≈ 1.8 s (p99 15) | 3 blocks ≈ 0.6 s |
+| **Unichain Sepolia** | 1 s | 112 | **112/112** | 2 blocks ≈ 2.0 s | 3 blocks ≈ 3.0 s (p99 3) | 1 blocks ≈ 1.0 s |
 
-Two deployments, two days: 44 rounds on v3 (15 Nov, all filled) and 130 on v5 (21 Nov). The **6 misses are one
-event**: we funded the v5 reactive contract for about 94 loops and it ran out of lREACT at round 95, so Reactive
-stopped calling it. No round failed in the protocol, and the pause itself became a live proof of the v5 recovery
-path (`resync`, see [`deployments/tx-proofs.md`](deployments/tx-proofs.md)). The v5 run alone matches v3: median
-7 blocks, p90 10.
+Three deployments: 44 rounds on v3 (15 Nov, all filled), 130 on v5 (21 Nov) and **307 on v6 (6 Dec: 237 Base +
+70 Unichain, 302 filled)**. The **11 misses are two funding mistakes, both ours**, never the protocol:
+- v5, 21 Nov: we funded the reactive contract for about 94 loops and it ran out of lREACT at round 95 (6 misses).
+  The pause became a live proof of the v5 recovery path (`resync`, [`deployments/tx-proofs.md`](deployments/tx-proofs.md)).
+- v6, 6 Dec: we funded the Base executor's callback gas from a cost figure that was 1,000× too low
+  ([`results/costs.md`](results/costs.md), corrected). It fell into debt with the Callback Proxy at round 61 and five
+  rounds never filled. Refilled, the run resumed and went 170/170.
+
+The bench now checks both balances (reactive lREACT and executor ETH) before every round and tops up or stops, so a
+funding gap can no longer turn into misses. v6 alone: Base median 6 blocks, p90 8; Unichain median 2, p90 2.
 
 Block counts are exact, because they are read from contract storage. Wall-clock figures in the full table are upper
 bounds, since they come from polling public RPCs. Every round, with explorer links:
@@ -288,15 +297,36 @@ explanation, in [`results/invalid/`](results/invalid/README.md). We don't hide f
 `bench/keeper.mjs` is a *good* bot: it polls every 250 ms over a warm RPC connection and holds a funded hot key. It ran
 the same stop on the same pool, triggered by the same crossing swap:
 
-| Base Sepolia | Rounds | Filled | Blocks p50 / p90 / min | Seconds p50 |
+| Who | Rounds | Filled | Blocks p50 / p90 / min | Seconds p50 |
 |---|---|---|---|---|
-| **Insomniac (on-chain, no bot)** | 132 | 126/132 | **7 / 10 / 4** | **1.4 s** |
+| **Insomniac, Base Sepolia** | 369 | 358/369 | **6 / 9 / 3** | **1.2 s** |
 | Keeper bot, Base Sepolia | 70 | 70/70 | 10 / 11 / 8 | 2.0 s |
+| **Insomniac, Unichain Sepolia** | 112 | 112/112 | **2 / 3 / 1** | **2.0 s** |
+| Keeper bot, Unichain Sepolia | 30 | 30/30 | 2 / 2 / 1 | 2.0 s |
 
-The bot was run twice, six days apart (20 and 50 rounds), and landed on the same p50 / p90 / min both times.
+On **Base** (200 ms blocks) Insomniac fills about 4 blocks earlier than the bot. The bot was run twice, six days apart
+(20 and 50 rounds), with identical p50 / p90 / min. On **Unichain** (1 s blocks) they tie at the median and the bot is
+one block better at p90: with one-second blocks, there is little left to win once both react within the next block.
 
-Insomniac was faster **and** removed the server, the hot key and the uptime risk. The benchmark doesn't model the bot's
-real-world failures (downtime, gas spikes, skipped orders), so the real gap is larger.
+What Insomniac always removes is the bot itself: the server, the funded hot key and the uptime risk. The benchmark
+doesn't model a bot's real-world failures (downtime, gas spikes, skipped orders).
+
+### v6 live: a refused stop filled by the timer
+
+The case v5 could not handle, run live on Base Sepolia (`CHAIN=base ./tw.sh cron-proof`,
+[`results/cron-base-2026-12-06-11-08.json`](results/cron-base-2026-12-06-11-08.json)):
+
+| Step | Transaction |
+|---|---|
+| 1. A 6 WETH stop with the tightest cap (0.5%), too big for the pool | [`0x4a50dbfc…`](https://sepolia.basescan.org/tx/0x4a50dbfc0ef6a2ee9c828b5aea253c38ded425e379c01bebcd7c9d3fd5368e1a) |
+| 2. A crash crosses it; Reactive fires | [`0x70b350da…`](https://sepolia.basescan.org/tx/0x70b350dae7050d8cd93448f773bc9b90475de1c707b67199534c58e0752d5ccf) |
+| 3. The executor re-checks and **refuses** the sale (`RuleSkipped`, `ACTION_FAILED`) | [`0xefd71276…`](https://sepolia.basescan.org/tx/0xefd712763f6cd7a12a2032623c862565e49cae513cb6ddac64e9df9230a1504b) |
+| 4. Deep liquidity is added: a `ModifyLiquidity`, **not a swap** | [`0xb5d44f94…`](https://sepolia.basescan.org/tx/0xb5d44f94e6bdce6232a5a50efe0555232a8e483d6cd3d840eb50cf971072f2fb) |
+| 5. Reactive's `Cron10` tick re-requests the sale (`RuleRetried`, attempt 1) | [`0x9a804993…`](https://lasna.reactscan.net/tx/0x9a8049936484d28d1027c3db635ccf933fa89209eb19ac0f9a8eaad55cbd6d9c) |
+| 6. **Filled**, 36 s after the refusal; swaps in the pool in between: **0** | [`0x2b2385e3…`](https://sepolia.basescan.org/tx/0x2b2385e3951abeea5edaa33894ab2135e270c3c5647ab3dd861bd282227187d1) |
+| 7. The extra liquidity is removed again, so the demo pool behaves as before | [`0x4a5eebdc…`](https://sepolia.basescan.org/tx/0x4a5eebdc047483ae6d1a7ce4eec618d5420b079dfdfbc25c9fca1ce46a0cf599) |
+
+On v5 this stop would have waited for the next trade in the pool.
 
 ### One complete loop (a median round, Base Sepolia)
 
@@ -348,11 +378,18 @@ All live contracts are **source-verified on Sourcify with an exact match**:
 
 | Contract | Chain | Address |
 |---|---|---|
-| **ParallaxReactive v5** (guards both chains, relays Panic Exit) | Reactive Lasna (5318007) | [`0x2FCF8025bC42a2902dA7Ddc46A0F1d617B197cf3`](https://lasna.reactscan.net/address/0x2FCF8025bC42a2902dA7Ddc46A0F1d617B197cf3) |
-| **ParallaxExecutor v5** | Base Sepolia (84532) | [`0x98f96fd0b1cb9B723157D3686446004EcA066982`](https://sepolia.basescan.org/address/0x98f96fd0b1cb9B723157D3686446004EcA066982) |
-| **ParallaxExecutor v5** | Unichain Sepolia (1301) | [`0x391eecF06CA701b891498040D1CEFed90d500030`](https://sepolia.uniscan.xyz/address/0x391eecF06CA701b891498040D1CEFed90d500030) |
-| **ParallaxTryout** (try it with only gas) | Base Sepolia (84532) | [`0xb56bf536CB864a4A848F00C1b4ebF27c6f1cAe44`](https://sepolia.basescan.org/address/0xb56bf536CB864a4A848F00C1b4ebF27c6f1cAe44) |
-| **ParallaxTryout** | Unichain Sepolia (1301) | [`0xacD95E9891d4C29871b643e3C5bF99a3D4d20AFA`](https://sepolia.uniscan.xyz/address/0xacD95E9891d4C29871b643e3C5bF99a3D4d20AFA) |
+| **InsomniacReactive v6** (guards both chains, cron retry, relays Panic Exit) | Reactive Lasna (5318007) | [`0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06`](https://lasna.reactscan.net/address/0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06) |
+| **InsomniacExecutor v6** | Base Sepolia (84532) | [`0xc49A36eaBA1Ba17b03dEa083dB892e50335DAFe3`](https://sepolia.basescan.org/address/0xc49A36eaBA1Ba17b03dEa083dB892e50335DAFe3) |
+| **InsomniacExecutor v6** | Unichain Sepolia (1301) | [`0xEc55Cc5F03146e9120B70dC8df9477E6167e1e3a`](https://sepolia.uniscan.xyz/address/0xEc55Cc5F03146e9120B70dC8df9477E6167e1e3a) |
+| **InsomniacTryout v6** (try it with only gas) | Base Sepolia (84532) | [`0x369e1b1D346fF1b8da5AC82e769DC5fF1C79FbB8`](https://sepolia.basescan.org/address/0x369e1b1D346fF1b8da5AC82e769DC5fF1C79FbB8) |
+| **InsomniacTryout v6** | Unichain Sepolia (1301) | [`0x2139868149c3F75D769eC4B3566A6edd04F268Fd`](https://sepolia.uniscan.xyz/address/0x2139868149c3F75D769eC4B3566A6edd04F268Fd) |
+| **InsomniacRegistry v6** (shards) | Base Sepolia (84532) | [`0x04239C42d65D87Fd51be3C66337A682F9D65eE30`](https://sepolia.basescan.org/address/0x04239C42d65D87Fd51be3C66337A682F9D65eE30) |
+| **InsomniacRegistry v6** | Unichain Sepolia (1301) | [`0x528dFbE8e3F11FA539DDe4841C9FbB10648e6868`](https://sepolia.uniscan.xyz/address/0x528dFbE8e3F11FA539DDe4841C9FbB10648e6868) |
+| ParallaxReactive v5 (earlier name; the 174-round benchmark, Panic Exit run) | Reactive Lasna (5318007) | [`0x2FCF8025bC42a2902dA7Ddc46A0F1d617B197cf3`](https://lasna.reactscan.net/address/0x2FCF8025bC42a2902dA7Ddc46A0F1d617B197cf3) |
+| ParallaxExecutor v5 | Base Sepolia (84532) | [`0x98f96fd0b1cb9B723157D3686446004EcA066982`](https://sepolia.basescan.org/address/0x98f96fd0b1cb9B723157D3686446004EcA066982) |
+| ParallaxExecutor v5 | Unichain Sepolia (1301) | [`0x391eecF06CA701b891498040D1CEFed90d500030`](https://sepolia.uniscan.xyz/address/0x391eecF06CA701b891498040D1CEFed90d500030) |
+| ParallaxTryout v5 | Base Sepolia (84532) | [`0xb56bf536CB864a4A848F00C1b4ebF27c6f1cAe44`](https://sepolia.basescan.org/address/0xb56bf536CB864a4A848F00C1b4ebF27c6f1cAe44) |
+| ParallaxTryout v5 | Unichain Sepolia (1301) | [`0xacD95E9891d4C29871b643e3C5bF99a3D4d20AFA`](https://sepolia.uniscan.xyz/address/0xacD95E9891d4C29871b643e3C5bF99a3D4d20AFA) |
 | **ParallaxVaultReactive v3** (vault brain) | Reactive Lasna (5318007) | [`0xca72ebe1E4BD79323EC0bBbc2dd1188999B39a2c`](https://lasna.reactscan.net/address/0xca72ebe1E4BD79323EC0bBbc2dd1188999B39a2c) |
 | **ParallaxVault v3** (`pxLP`) | Base Sepolia (84532) | [`0x9c868A6e74a1D00cc0cD1524AED57c35515c4899`](https://sepolia.basescan.org/address/0x9c868A6e74a1D00cc0cD1524AED57c35515c4899) |
 | Demo pool mUSDC / mWETH 0.3% (real Uniswap v4) | both | poolId `0xade8c1a3…6f89763c` |
@@ -403,9 +440,9 @@ cd web && npm install && npm run dev   # dashboard on http://localhost:3000
   anyone can call `executor.resync(ruleId)` after a pause to re-announce a rule's state.
 - **Vault deposits:** since vault v3, deposits mint shares pro rata to what the vault already holds, so a sandwiched
   deposit can't mint extra shares. Only the very first deposit into an empty vault is priced at spot.
-- **Timer-driven retry is v6, not live yet.** The deployed v5 re-checks a stuck rule only on the next swap. v6 (in
-  this repo, tested on a fork of real v4) retries on Reactive's `Cron10` tick with no trade needed, every ≥ 30 s,
-  at most 5 times. Its live deployment is pending (see [Status](#status-of-v6)).
+- **Timer retries are bounded.** v6 retries a stuck rule on Reactive's `Cron10` tick every ≥ 30 s, at most 5 times;
+  after that only a crossing swap fires it again. Each tick costs lREACT while a rule waits, which is why the
+  subscription exists only while the retry queue is non-empty.
 - **25 rules per pool, per shard.** Each reactive contract checks at most 25 rules per pool so every `react()` stays
   bounded. v6 scales out instead of up: `InsomniacRegistry` spreads rules over independent shards (tested: 30 rules
   on one pool across two shards, all filled). v6 also fires at most 2 callbacks per swap (v5: 3) to keep the cron

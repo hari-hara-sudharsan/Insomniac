@@ -1,7 +1,7 @@
 import type { Address, Hex } from "viem";
 
 /**
- * The live testnet deployment (v5: multi-chain, trailing stops, re-centring range guards, Panic Exit, Tryout). Sources + deploy txs: deployments/addresses.md.
+ * The live testnet deployment (v6: v5 + cron retry and shard registry; multi-chain, trailing stops, re-centring range guards, Panic Exit, Tryout). Sources + deploy txs: deployments/addresses.md.
  * One InsomniacReactive on Reactive Lasna guards a InsomniacExecutor on each chain below.
  */
 
@@ -42,9 +42,9 @@ export const CHAINS: Record<ChainKey, ChainDeployment> = {
     name: "Unichain Sepolia",
     short: "Unichain",
     blockMs: 1000,
-    executor: "0x391eecF06CA701b891498040D1CEFed90d500030",
-    executorDeployBlock: 68399613n,
-    tryout: "0xacD95E9891d4C29871b643e3C5bF99a3D4d20AFA",
+    executor: "0xEc55Cc5F03146e9120B70dC8df9477E6167e1e3a",
+    executorDeployBlock: 69698937n,
+    tryout: "0x2139868149c3F75D769eC4B3566A6edd04F268Fd",
     mockWETH: MOCK_WETH,
     mockUSDC: MOCK_USDC,
     poolId: POOL_ID,
@@ -63,9 +63,9 @@ export const CHAINS: Record<ChainKey, ChainDeployment> = {
     name: "Base Sepolia",
     short: "Base",
     blockMs: 200,
-    executor: "0x98f96fd0b1cb9B723157D3686446004EcA066982",
-    executorDeployBlock: 61651062n,
-    tryout: "0xb56bf536CB864a4A848F00C1b4ebF27c6f1cAe44",
+    executor: "0xc49A36eaBA1Ba17b03dEa083dB892e50335DAFe3",
+    executorDeployBlock: 68147167n,
+    tryout: "0x369e1b1D346fF1b8da5AC82e769DC5fF1C79FbB8",
     mockWETH: MOCK_WETH,
     mockUSDC: MOCK_USDC,
     poolId: POOL_ID,
@@ -84,8 +84,8 @@ export const CHAIN_LIST = [CHAINS.base, CHAINS.unichain];
 export const chainById = (id: number) => CHAIN_LIST.find((c) => c.chainId === id);
 
 export const REACTIVE = {
-  address: "0x2FCF8025bC42a2902dA7Ddc46A0F1d617B197cf3" as Address,
-  deployBlock: 8881285n, // Lasna nodes prune old blocks: searches start here, never at block 1
+  address: "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06" as Address,
+  deployBlock: 10084260n, // Lasna nodes prune old blocks: searches start here, never at block 1
   systemContract: "0x8888888888888888888888888888888888888888" as Address,
 };
 

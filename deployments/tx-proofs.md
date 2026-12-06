@@ -5,6 +5,48 @@
 Each row is one complete, unattended Insomniac execution on testnet. No keeper and no script triggered the callback:
 Reactive Network saw the origin event and did the rest. Reproduce any row with `./tw.sh proof <originTx>`.
 
+## v6 live (2026-12-06): cron retry, Panic Exit ×10, tryout
+
+Contracts: [`deployments/addresses.md`](addresses.md#v6-deployment-2026-12-06-insomniac-names). Benchmark (307 rounds,
+237 Base + 70 Unichain, 302 filled) and the Unichain keeper baseline (30/30): [`results/SUMMARY.md`](../results/SUMMARY.md).
+
+### A refused stop filled by the cron tick, with no trade in between
+
+`CHAIN=base ./tw.sh cron-proof` → [`results/cron-base-2026-12-06-11-08.json`](../results/cron-base-2026-12-06-11-08.json)
+
+| Step | Tx |
+|---|---|
+| Stop #239: 6 WETH, 0.5% cap | [`0x4a50dbfc…`](https://sepolia.basescan.org/tx/0x4a50dbfc0ef6a2ee9c828b5aea253c38ded425e379c01bebcd7c9d3fd5368e1a) |
+| Crash (origin) | [`0x70b350da…`](https://sepolia.basescan.org/tx/0x70b350dae7050d8cd93448f773bc9b90475de1c707b67199534c58e0752d5ccf) |
+| Sale refused (`RuleSkipped`, ACTION_FAILED) | [`0xefd71276…`](https://sepolia.basescan.org/tx/0xefd712763f6cd7a12a2032623c862565e49cae513cb6ddac64e9df9230a1504b) |
+| Liquidity added (no swap) | [`0xb5d44f94…`](https://sepolia.basescan.org/tx/0xb5d44f94e6bdce6232a5a50efe0555232a8e483d6cd3d840eb50cf971072f2fb) |
+| Cron tick re-requests (`RuleRetried`) | [`0x9a804993…`](https://lasna.reactscan.net/tx/0x9a8049936484d28d1027c3db635ccf933fa89209eb19ac0f9a8eaad55cbd6d9c) |
+| Filled, 36 s after the refusal; 0 swaps in between | [`0x2b2385e3…`](https://sepolia.basescan.org/tx/0x2b2385e3951abeea5edaa33894ab2135e270c3c5647ab3dd861bd282227187d1) |
+| Liquidity removed | [`0x4a5eebdc…`](https://sepolia.basescan.org/tx/0x4a5eebdc047483ae6d1a7ce4eec618d5420b079dfdfbc25c9fca1ce46a0cf599) |
+
+### Panic Exit, 10 runs, alternating direction (all closed both chains)
+
+`node bench/panic.mjs 10` → [`results/panic-2026-12-06-11-08.json`](../results/panic-2026-12-06-11-08.json). Cross-chain time is
+the remote close's block timestamp minus the `panic()` block's timestamp.
+
+| # | Direction | `panic()` | Reactive relay (Lasna) | Remote close | Cross-chain |
+|---|---|---|---|---|---|
+| 1 | base → unichain | [`0x98183da5…`](https://sepolia.basescan.org/tx/0x98183da56f402267d77a8687990d0fc258f42f2fc9a0108db74d5b17e0538da2) | [`0xd34cd34e…`](https://lasna.reactscan.net/tx/0xd34cd34ee7ad115abb3c8dfa10f5c9763832fabc68b640d45dd207023ae4176a) | [`0xe335473d…`](https://sepolia.uniscan.xyz/tx/0xe335473d7b611a18509ca97a2f54b825a882a93625641b37c5b652f81bdd2704) | 1 s |
+| 2 | unichain → base | [`0xe45e555a…`](https://sepolia.uniscan.xyz/tx/0xe45e555a1d02d2afab15da97fa308cf3c240dd23fb059046972d62c3134c1e82) | [`0x3b8236d4…`](https://lasna.reactscan.net/tx/0x3b8236d4a90e0af1b284076bc0402e91226fa7ed91c44282fcd1250419d5c017) | [`0xfc3d6290…`](https://sepolia.basescan.org/tx/0xfc3d6290aa7e12cca5cf4604063ec036a0335bb81a3b9ad72f05c3f747f79b43) | 1 s |
+| 3 | base → unichain | [`0xe394e97e…`](https://sepolia.basescan.org/tx/0xe394e97eeb35e2811144e6078d7ae51e290e27584a1ccef82be544f61623761f) | [`0x23c1d87d…`](https://lasna.reactscan.net/tx/0x23c1d87d3f601704b1a6489bba715271e6024a0bb467ae11b5d19d648a4e3398) | [`0x0f389d8d…`](https://sepolia.uniscan.xyz/tx/0x0f389d8d01735394fda763614d825221bc524bce3323abf237f271aa516ff593) | 2 s |
+| 4 | unichain → base | [`0xff793d9c…`](https://sepolia.uniscan.xyz/tx/0xff793d9c9135e319703c3ff621b839a3f5695c1f99ae7e835ac2627aab634152) | [`0x982efed6…`](https://lasna.reactscan.net/tx/0x982efed6afab5d75599f1fe3894800de5511f19178f2dc38ce0ced6a3cc26ab2) | [`0x8bbd0ab4…`](https://sepolia.basescan.org/tx/0x8bbd0ab4348e59d1d59d201658f3bd6755f6d305e6184fdc098c9439f3f3be65) | 1 s |
+| 5 | base → unichain | [`0xdbdb566a…`](https://sepolia.basescan.org/tx/0xdbdb566af0dca05a5876c1da60cf3c25e941f12b70d87cb6fbf738df0e045cef) | [`0xdf08cbdd…`](https://lasna.reactscan.net/tx/0xdf08cbddc006321da93804bc24f624a68d5e8e3ccb521dcb2494e78e160c0ff2) | [`0x3e318598…`](https://sepolia.uniscan.xyz/tx/0x3e3185985199d3ee4c50e2d567e5b52d3495a85c3fb1a3c7b54e7a723109f6b0) | 2 s |
+| 6 | unichain → base | [`0x2ca1ee79…`](https://sepolia.uniscan.xyz/tx/0x2ca1ee7960f8ae429e11597fe6dd4219d39c860d77b5a0426fa51cbb6405df1a) | [`0xb921e924…`](https://lasna.reactscan.net/tx/0xb921e92417ddb0ca9a24a1789b63fff557486eebb540523e224466a678740347) | [`0xb90169b4…`](https://sepolia.basescan.org/tx/0xb90169b4feac4ed601e8db435dd57e70ac99fc89fd922d9f4296216b1485dd37) | 1 s |
+| 7 | base → unichain | [`0x37738210…`](https://sepolia.basescan.org/tx/0x37738210620d82cd577ee667aeb28e8c2e05a1e89f1ab14753feda3075347918) | [`0xc51d6ad5…`](https://lasna.reactscan.net/tx/0xc51d6ad5a08373f442f52f7e1eb2eb66baa1c87166fd8a887378ae4eef2fa769) | [`0x1010bc48…`](https://sepolia.uniscan.xyz/tx/0x1010bc486026173ee514e5e42c4a3582ea4ceb792b00618ac5ecdc4145e45e58) | 3 s |
+| 8 | unichain → base | [`0x24ef7591…`](https://sepolia.uniscan.xyz/tx/0x24ef7591824142a5dc4bb1f0c17ecbd73604f7d803457813388fa98fca5a50a8) | [`0x86c0eb6c…`](https://lasna.reactscan.net/tx/0x86c0eb6c63a84f53ed58d701e83c28878b5fa71fa1b9a06a966f317968b61989) | [`0x9a01ebe1…`](https://sepolia.basescan.org/tx/0x9a01ebe19f6f4aff465c4588514e850583dffb77cad94d71e416bd4d4e2056bb) | 1 s |
+| 9 | base → unichain | [`0x94a5be7b…`](https://sepolia.basescan.org/tx/0x94a5be7b8ab3676feff590957f6f3f1182657595ba1fa33fa175d37de178c444) | [`0x85a445da…`](https://lasna.reactscan.net/tx/0x85a445da957df41a067937cab3862dd8c3b5b2caed33e1efccd11d414b30234b) | [`0xa519d021…`](https://sepolia.uniscan.xyz/tx/0xa519d021a926ed3e33783b0489bbc0f242687a5a2d7eede8b69b706e5265ae91) | 2 s |
+| 10 | unichain → base | [`0x6c2990f3…`](https://sepolia.uniscan.xyz/tx/0x6c2990f320eaff15012033954458f8f01935944d1e7835efb1ea23e43c3321f3) | [`0xb925b1be…`](https://lasna.reactscan.net/tx/0xb925b1be84894f826128bf59d7ece747ab8853ef51e629c5d9daa279d102d573) | [`0x200a7c6d…`](https://sepolia.basescan.org/tx/0x200a7c6dc9be81902b21b5936ec8f989ef643a7d7fd17234291687fc3684b1c4) | 1 s |
+
+### Zero-setup tryout on v6
+
+Rule #250: arm [`0x6de9c94a…`](https://sepolia.basescan.org/tx/0x6de9c94a1565979d74e668c7df97e7c92dc3e03ae2791f085f750bbbb6b0085d) → crash [`0xcde14b1a…`](https://sepolia.basescan.org/tx/0xcde14b1a812f0bcbb3fae304923b0cb427d8c0dba2bb8f7293de5e5f04f61319) → reactive
+[`0x69feca56…`](https://lasna.reactscan.net/tx/0x69feca561de1a003c3127dfc3e1eed02474722a8477675779e5b4c81eb6474e7) → callback [`0x476bba39…`](https://sepolia.basescan.org/tx/0x476bba395f858c5da06c7658e9c8e52091d3e9f46f726978882ac910b1c87b2b), 5 blocks.
+
 ## v5 live: Panic Exit across two chains (2026-11-21)
 
 One `panic()` on Base Sepolia closed the owner's Base rule in that same transaction, and Reactive closed their

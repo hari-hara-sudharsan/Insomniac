@@ -341,7 +341,10 @@ async function verifyReplay() {
   if (!existsSync(join(ROOT, "results/crash-replay.json"))) return record(g, "results/crash-replay.json", "SKIP", "not generated");
   const res = json("results/crash-replay.json");
   if (!res.runs) return check(g, "results/crash-replay.json is current", false, "old format: rerun python analysis/replay_crash.py");
-  const quotes = json("analysis/data/base-v4/quotes.json");
+  // Read the cache as text: answers exceed 2^53, and JSON.parse would round them.
+  const quotes = Object.fromEntries(
+    [...read("analysis/data/base-v4/quotes.json").matchAll(/"(\d+:\d:\d+)":\s*(\d+)/g)].map((m) => [m[1], m[2]]),
+  );
   const QUOTER = res.source.quoter;
   const USDC = "833589fcd6edb6e08f4c7c32d4f71b54bda02913";
   // Re-ask a deterministic sample of every cached quote (all of them unless --quick), at its block.

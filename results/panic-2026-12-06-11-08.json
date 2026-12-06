@@ -1,0 +1,272 @@
+[
+  {
+    "round": 1,
+    "ranAt": "2026-12-06T11:08:58.417Z",
+    "from": "base",
+    "to": "unichain",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "base": {
+        "ruleId": 240,
+        "tx": "0xa7cb6fbbe62dc5fe67ee78f5c2e72ff8fbd879bce06b56fbc38572e64f338e04"
+      },
+      "unichain": {
+        "ruleId": 71,
+        "tx": "0x5fb38bedd632b97357823764e9cfc22e74eb72b8dd9940b049fa035bd49e155c"
+      }
+    },
+    "panicTx": "0x98183da56f402267d77a8687990d0fc258f42f2fc9a0108db74d5b17e0538da2",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0xd34cd34ee7ad115abb3c8dfa10f5c9763832fabc68b640d45dd207023ae4176a",
+    "remoteTx": "0xe335473d7b611a18509ca97a2f54b825a882a93625641b37c5b652f81bdd2704",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 1,
+    "wallClockMs": 3646,
+    "ok": true
+  },
+  {
+    "round": 2,
+    "ranAt": "2026-12-06T11:09:11.869Z",
+    "from": "unichain",
+    "to": "base",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "unichain": {
+        "ruleId": 72,
+        "tx": "0x7f35c36535a38762f0fa4bcf8b778b3ffdf548edb2426f0bf03810d8d7f033c3"
+      },
+      "base": {
+        "ruleId": 241,
+        "tx": "0x00d4d7d0eee678b07cd678f5f66249042715dba07d74cf5ad4dac7ffb3d9f1f9"
+      }
+    },
+    "panicTx": "0xe45e555a1d02d2afab15da97fa308cf3c240dd23fb059046972d62c3134c1e82",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0x3b8236d4a90e0af1b284076bc0402e91226fa7ed91c44282fcd1250419d5c017",
+    "remoteTx": "0xfc3d6290aa7e12cca5cf4604063ec036a0335bb81a3b9ad72f05c3f747f79b43",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 1,
+    "wallClockMs": 3611,
+    "ok": true
+  },
+  {
+    "round": 3,
+    "ranAt": "2026-12-06T11:09:26.338Z",
+    "from": "base",
+    "to": "unichain",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "base": {
+        "ruleId": 242,
+        "tx": "0x679b7c377720fe7bd388432a48b83a2edba598652571e178fa373a92be5d1344"
+      },
+      "unichain": {
+        "ruleId": 73,
+        "tx": "0xddd413ec61118db02965771748f6869c0ac0d2ddd9b4ff7021579a7099f09517"
+      }
+    },
+    "panicTx": "0xe394e97eeb35e2811144e6078d7ae51e290e27584a1ccef82be544f61623761f",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0x23c1d87d3f601704b1a6489bba715271e6024a0bb467ae11b5d19d648a4e3398",
+    "remoteTx": "0x0f389d8d01735394fda763614d825221bc524bce3323abf237f271aa516ff593",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 2,
+    "wallClockMs": 4314,
+    "ok": true
+  },
+  {
+    "round": 4,
+    "ranAt": "2026-12-06T11:09:37.985Z",
+    "from": "unichain",
+    "to": "base",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "unichain": {
+        "ruleId": 74,
+        "tx": "0x53c4702ef1822b4f2f8e4ab3ee09b547ea9143c4588a68f8c14c5c6839571cdb"
+      },
+      "base": {
+        "ruleId": 243,
+        "tx": "0x1d1ec88f4ed411e6ed67c7ada9bfca1cf7fd0527762640ac177e01da76e17695"
+      }
+    },
+    "panicTx": "0xff793d9c9135e319703c3ff621b839a3f5695c1f99ae7e835ac2627aab634152",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0x982efed6afab5d75599f1fe3894800de5511f19178f2dc38ce0ced6a3cc26ab2",
+    "remoteTx": "0x8bbd0ab4348e59d1d59d201658f3bd6755f6d305e6184fdc098c9439f3f3be65",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 1,
+    "wallClockMs": 2965,
+    "ok": true
+  },
+  {
+    "round": 5,
+    "ranAt": "2026-12-06T11:09:52.382Z",
+    "from": "base",
+    "to": "unichain",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "base": {
+        "ruleId": 244,
+        "tx": "0x94781e6c8d9dfd4b0a2727132572dd1f88af599c87daa867f933aab4c5bf2780"
+      },
+      "unichain": {
+        "ruleId": 75,
+        "tx": "0x147c93ec73c7c2ba1ebd7da37090f73adaab53f84913931df30f761ff4473bb7"
+      }
+    },
+    "panicTx": "0xdbdb566af0dca05a5876c1da60cf3c25e941f12b70d87cb6fbf738df0e045cef",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0xdf08cbddc006321da93804bc24f624a68d5e8e3ccb521dcb2494e78e160c0ff2",
+    "remoteTx": "0x3e3185985199d3ee4c50e2d567e5b52d3495a85c3fb1a3c7b54e7a723109f6b0",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 2,
+    "wallClockMs": 4494,
+    "ok": true
+  },
+  {
+    "round": 6,
+    "ranAt": "2026-12-06T11:10:03.677Z",
+    "from": "unichain",
+    "to": "base",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "unichain": {
+        "ruleId": 76,
+        "tx": "0x29b1f83c30e800d97e48d7acbf185a2598a667c3018c1497f8a82185d8cbff50"
+      },
+      "base": {
+        "ruleId": 245,
+        "tx": "0x88b33783c2456a1dd4102696be5f93c5aa1b81e62118d0cd67377eaf214c3cee"
+      }
+    },
+    "panicTx": "0x2ca1ee7960f8ae429e11597fe6dd4219d39c860d77b5a0426fa51cbb6405df1a",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0xb921e92417ddb0ca9a24a1789b63fff557486eebb540523e224466a678740347",
+    "remoteTx": "0xb90169b4feac4ed601e8db435dd57e70ac99fc89fd922d9f4296216b1485dd37",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 1,
+    "wallClockMs": 2195,
+    "ok": true
+  },
+  {
+    "round": 7,
+    "ranAt": "2026-12-06T11:10:18.161Z",
+    "from": "base",
+    "to": "unichain",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "base": {
+        "ruleId": 246,
+        "tx": "0x5f3638958675ca5498047f8323b1e9549557beb89e31ba5dc91a3072f662a6bb"
+      },
+      "unichain": {
+        "ruleId": 77,
+        "tx": "0xbdbfa2c226deae65460432b01b5195c4bb76fd2030d519f076ced3541c5218f3"
+      }
+    },
+    "panicTx": "0x37738210620d82cd577ee667aeb28e8c2e05a1e89f1ab14753feda3075347918",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0xc51d6ad5a08373f442f52f7e1eb2eb66baa1c87166fd8a887378ae4eef2fa769",
+    "remoteTx": "0x1010bc486026173ee514e5e42c4a3582ea4ceb792b00618ac5ecdc4145e45e58",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 3,
+    "wallClockMs": 4703,
+    "ok": true
+  },
+  {
+    "round": 8,
+    "ranAt": "2026-12-06T11:10:29.937Z",
+    "from": "unichain",
+    "to": "base",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "unichain": {
+        "ruleId": 78,
+        "tx": "0x1263df463e943bdd23547b20a86db0504ee400910c4eeaa15512b3d5a837c707"
+      },
+      "base": {
+        "ruleId": 247,
+        "tx": "0x5762e9b90cb32c4e3620cac0ced5f8ffc744b857f9fd1a850774a4cac3b1be55"
+      }
+    },
+    "panicTx": "0x24ef7591824142a5dc4bb1f0c17ecbd73604f7d803457813388fa98fca5a50a8",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0x86c0eb6c63a84f53ed58d701e83c28878b5fa71fa1b9a06a966f317968b61989",
+    "remoteTx": "0x9a01ebe19f6f4aff465c4588514e850583dffb77cad94d71e416bd4d4e2056bb",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 1,
+    "wallClockMs": 3046,
+    "ok": true
+  },
+  {
+    "round": 9,
+    "ranAt": "2026-12-06T11:10:44.408Z",
+    "from": "base",
+    "to": "unichain",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "base": {
+        "ruleId": 248,
+        "tx": "0x862d1e5cb9aaadf6d1d88f9acd4c933c294d4c07fd2bfba44d224f4d69240033"
+      },
+      "unichain": {
+        "ruleId": 79,
+        "tx": "0x2e7f8bd6d8aafef42cf8b7f9255950db1b3b4c3625a91fdd1fc1fbf453e92554"
+      }
+    },
+    "panicTx": "0x94a5be7b8ab3676feff590957f6f3f1182657595ba1fa33fa175d37de178c444",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0x85a445da957df41a067937cab3862dd8c3b5b2caed33e1efccd11d414b30234b",
+    "remoteTx": "0xa519d021a926ed3e33783b0489bbc0f242687a5a2d7eede8b69b706e5265ae91",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 2,
+    "wallClockMs": 3988,
+    "ok": true
+  },
+  {
+    "round": 10,
+    "ranAt": "2026-12-06T11:10:55.988Z",
+    "from": "unichain",
+    "to": "base",
+    "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+    "armed": {
+      "unichain": {
+        "ruleId": 80,
+        "tx": "0xf1f5a8a33d9178cb60768f328d4d626241ce88a238bf2f496e9503b6be305e09"
+      },
+      "base": {
+        "ruleId": 249,
+        "tx": "0x913daaa9a6f49b1fadd0adcf830e9aa61ba1551602bed2288be06c55d15f50e6"
+      }
+    },
+    "panicTx": "0x6c2990f320eaff15012033954458f8f01935944d1e7835efb1ea23e43c3321f3",
+    "closedHere": 1,
+    "fromRuleStatus": 2,
+    "reactiveTx": "0xb925b1be84894f826128bf59d7ece747ab8853ef51e629c5d9daa279d102d573",
+    "remoteTx": "0x200a7c6dc9be81902b21b5936ec8f989ef643a7d7fd17234291687fc3684b1c4",
+    "closedThere": 1,
+    "toRuleStatus": 2,
+    "crossChainSecondsByTimestamp": 1,
+    "wallClockMs": 2642,
+    "ok": true
+  }
+]

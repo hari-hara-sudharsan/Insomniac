@@ -61,6 +61,22 @@ Phase 1 TODO: re-confirm the Swap topic with `cast sig-event` and against a real
 
 > **Naming note:** the project was renamed from its working name *Tripwire* to **Insomniac** on 2026-11-15 (another buildathon entry uses that name). Deployments v1/v2 and Runs 1–3 below were made before the rename: same code, same events; only identifiers changed.
 
+## v6 deployment (2026-12-06, Insomniac names)
+
+Deployed from `0xACf4…EEb3`. Wiring: `addChain(84532)` [`0xa83d4d62…`](https://lasna.reactscan.net/tx/0xa83d4d62bde010f765b91ce7b2301f23bae7004b19d8c8ef8c920877f4693a2c), `addChain(1301)` [`0xc49b1d7b…`](https://lasna.reactscan.net/tx/0xc49b1d7b99580ab5def32759ecdbd8b719cbe2309c9a782abef7193ea52974b1); shard 0 registered: Base [`0xd8a8c70c…`](https://sepolia.basescan.org/tx/0xd8a8c70c1ec09443b8049313e85051ea310b66e146d65a2e6f7ba06986172de6), Unichain [`0x6925bb9d…`](https://sepolia.uniscan.xyz/tx/0x6925bb9df2cbfabcbe74726f1dad7a9e0b211b3884cbb9dc9fb8bbe4718f4dc4). Same demo pool (`0xade8c1a3…`) and mock tokens as v5. All Sourcify-verified (exact match).
+
+| Contract | Chain | Address | Deploy tx |
+|---|---|---|---|
+| InsomniacReactive v6 | Lasna 5318007 | `0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06` | [`0x8abed6e5…`](https://lasna.reactscan.net/tx/0x8abed6e5ad64448900276822dcccaffbe56cb9068d11c82cddac59371aca26b2) |
+| InsomniacExecutor v6 | Base Sepolia 84532 | `0xc49A36eaBA1Ba17b03dEa083dB892e50335DAFe3` | [`0xe8518609…`](https://sepolia.basescan.org/tx/0xe8518609787454a1ed11ec8b1c8e4ed7f8735cdd6e9aad7b4414243187633044) |
+| InsomniacExecutor v6 | Unichain Sepolia 1301 | `0xEc55Cc5F03146e9120B70dC8df9477E6167e1e3a` | [`0x27a88a6f…`](https://sepolia.uniscan.xyz/tx/0x27a88a6f6e56289c1625fd02323785ca7f3dfa16267b3d4eb48036854d2dc494) |
+| InsomniacTryout v6 | Base Sepolia 84532 | `0x369e1b1D346fF1b8da5AC82e769DC5fF1C79FbB8` | [`0x757ebbc1…`](https://sepolia.basescan.org/tx/0x757ebbc1427bb1781ee74c9eedc34a90a5c0ae9d6f8245d65a2658f3344c1f40) |
+| InsomniacTryout v6 | Unichain Sepolia 1301 | `0x2139868149c3F75D769eC4B3566A6edd04F268Fd` | [`0x130d0974…`](https://sepolia.uniscan.xyz/tx/0x130d0974da0777cb5e91b668c58626aea97392665dffef07b5633567d033a9d8) |
+| InsomniacRegistry v6 | Base Sepolia 84532 | `0x04239C42d65D87Fd51be3C66337A682F9D65eE30` | [`0x9aed7a7b…`](https://sepolia.basescan.org/tx/0x9aed7a7b623dd06ba6ab53be25344ebbf024c3021820cdc09c7f042ef17d7c13) |
+| InsomniacRegistry v6 | Unichain Sepolia 1301 | `0x528dFbE8e3F11FA539DDe4841C9FbB10648e6868` | [`0xa671cafe…`](https://sepolia.uniscan.xyz/tx/0xa671cafef6e421905c82522230aa45acddcd4d832bddf6c818c6a528c167f5e1) |
+
+The sections below describe v5 and earlier, deployed under the earlier name `Parallax*`.
+
 ## Our deployments
 
 Scripts write these automatically to `contracts/deployments/<chainId>.json`; copy them here for the submission.

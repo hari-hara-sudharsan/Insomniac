@@ -1,0 +1,18 @@
+{
+  "chain": "base",
+  "ranAt": "2026-12-06T11:11:18.181Z",
+  "visitor": "0xACf40822E48ddb5f5220d37beb7d6830dD2DEEb3",
+  "tryout": "0x369e1b1D346fF1b8da5AC82e769DC5fF1C79FbB8",
+  "executor": "0xc49A36eaBA1Ba17b03dEa083dB892e50335DAFe3",
+  "reactive": "0x612129C4E2F8b03FBc9bF7aCa73b25fed5525F06",
+  "ruleId": 250,
+  "armTx": "0x6de9c94a1565979d74e668c7df97e7c92dc3e03ae2791f085f750bbbb6b0085d",
+  "originTx": "0xcde14b1a812f0bcbb3fae304923b0cb427d8c0dba2bb8f7293de5e5f04f61319",
+  "reactiveTx": "0x69feca561de1a003c3127dfc3e1eed02474722a8477675779e5b4c81eb6474e7",
+  "callbackTx": "0x476bba395f858c5da06c7658e9c8e52091d3e9f46f726978882ac910b1c87b2b",
+  "recordedOrigin": "0xcde14b1a812f0bcbb3fae304923b0cb427d8c0dba2bb8f7293de5e5f04f61319",
+  "latencyBlocks": 5,
+  "latencySeconds": 1,
+  "ok": true,
+  "restoreTx": "0xce7ebda0d26db860fda2a51f13ff21e18605f9eccb8e9f6fe5da08ddd1655347"
+}

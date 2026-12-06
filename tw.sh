@@ -56,6 +56,7 @@ case "$cmd" in
   deploy-tokens) chain_script script/01_DeployTokens.s.sol:DeployTokens ;;
   create-pool)   chain_script script/02_CreatePool.s.sol:CreatePool ;;
   add-liquidity) chain_script script/03_AddLiquidity.s.sol:AddLiquidity ;;
+  remove-liquidity) chain_script script/17_RemoveLiquidity.s.sol:RemoveLiquidity ;;   # LP_TOKEN_ID=<id>
   demo-pool)     "$0" deploy-tokens && "$0" create-pool && "$0" add-liquidity ;;
   push-down)     PUSH_DIRECTION=down chain_script script/04_PushPrice.s.sol:PushPrice ;;
   push-up)       PUSH_DIRECTION=up   chain_script script/04_PushPrice.s.sol:PushPrice ;;
@@ -138,6 +139,8 @@ case "$cmd" in
     (cd "$ROOT/bench" && [[ -d node_modules ]] || npm install --no-fund --no-audit --silent)
     (cd "$ROOT/bench" && CHAIN="$SEL" node tryout.mjs) ;;
 
+  cron-proof)       # CHAIN=base ./tw.sh cron-proof  → live: a refused stop filled by the cron tick, no trade in between
+    (cd "$ROOT/bench" && node cron.mjs) ;;
   check-links)      # ./tw.sh check-links        → every tx linked in the docs exists on its chain
     (cd "$ROOT/bench" && node check-links.mjs) ;;
   verify)           # ./tw.sh verify             → re-read every README number from public RPCs (PASS / FAIL)

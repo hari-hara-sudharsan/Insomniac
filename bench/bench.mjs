@@ -32,6 +32,7 @@ const CHAINS = {
     stateView: "0xc199f1072a74d4e905aba1a84d9a45e2546b6222",
     poolSwapTest: "0x9140a78c1a137c7ff1c151ec8231272af78a99a4",
     nominalBlockMs: 1000,
+    callbackProxy: "0x775c9B990ADe401060B78D0e98684eEf8d2466C1",
   },
   base: {
     chain: baseSepolia,
@@ -39,6 +40,7 @@ const CHAINS = {
     stateView: "0x571291b572ed32ce6751a2cb2486ebee8defb9b4",
     poolSwapTest: "0x8b5bcc363dde2614281ad875bad385e0a785d3b9",
     nominalBlockMs: 200,
+    callbackProxy: "0x476F44b11F5C942c58f4c8E3d0300E5710743585",
   },
 };
 const lasna = defineChain({
@@ -138,7 +140,34 @@ const TOPUP = parseUnits(process.env.BENCH_TOPUP_LREACT || "2", 18);
 const SYSTEM = "0x8888888888888888888888888888888888888888";
 const payerAbi = parseAbi(["function debt(address) view returns (uint256)", "function coverDebt()"]);
 
+// The executor pays callback gas in the origin chain's ETH. On 6 Dec a too-small executor balance (we trusted a
+// costs.md figure that was 1,000x too low) put it in debt with the Callback Proxy at round 61, and callbacks stopped.
+// So the executor is guarded the same way: keep at least EXEC_RUNWAY ETH, top up by EXEC_TOPUP, else stop.
+const EXEC_RUNWAY = parseUnits(process.env.BENCH_EXEC_RUNWAY_ETH || "0.0002", 18);
+const EXEC_TOPUP = parseUnits(process.env.BENCH_EXEC_TOPUP_ETH || "0.0005", 18);
+
+async function ensureExecutorFunds() {
+  const [bal, debt] = await Promise.all([
+    pub.getBalance({ address: executor }),
+    pub.readContract({ address: C.callbackProxy, abi: payerAbi, functionName: "debt", args: [executor] }),
+  ]);
+  if (debt === 0n && bal >= EXEC_RUNWAY) return true;
+  const mine = await pub.getBalance({ address: account.address });
+  if (EXEC_TOPUP === 0n || mine < EXEC_TOPUP * 2n) {
+    console.log(`
+stopping: executor low on callback gas (balance ${Number(bal) / 1e18} ETH, debt ${debt}) and no top-up available`);
+    return false;
+  }
+  const h = await wallet.sendTransaction({ to: executor, value: EXEC_TOPUP });
+  await pub.waitForTransactionReceipt({ hash: h });
+  if (debt > 0n) await send({ address: executor, abi: payerAbi, functionName: "coverDebt" });
+  console.log(`
+  topped up the executor with ${Number(EXEC_TOPUP) / 1e18} ETH (tx ${h})`);
+  return true;
+}
+
 async function ensureRunway() {
+  if (!(await ensureExecutorFunds())) return false;
   const [bal, debt] = await Promise.all([
     lpub.getBalance({ address: reactive }),
     lpub.readContract({ address: SYSTEM, abi: payerAbi, functionName: "debt", args: [reactive] }),

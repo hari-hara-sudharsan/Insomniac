@@ -86,6 +86,12 @@ export function writeSummary(dir) {
     "The 2026-11-21 Base run (v5 contracts) stopped filling at round 95: we funded the reactive contract for about 94",
     "loops and it ran out of lREACT. Nothing failed in the protocol; the pause and the `resync` recovery that followed",
     "are documented in `deployments/tx-proofs.md`.",
+    "",
+    "The 2026-12-06 Base run (v6) missed rounds 61–65 for the same kind of reason, on the other side: we funded the",
+    "Base executor's callback gas from a cost figure that was 1,000× too low (`results/costs.md`, corrected), it fell",
+    "into debt with the Callback Proxy, and Reactive stopped delivering callbacks. The bench logged it as \"RPC Request",
+    "failed\" because it timed out reading the result. The executor was refilled and the run resumed (170/170); the bench",
+    "now guards the executor's balance and debt before every round.",
   );
 
   // Derived, not measured: swap Lasna's ~1 s block for the legacy ~7 s block. A transaction waits for the next
